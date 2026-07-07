@@ -35,6 +35,30 @@ Tracking daily progress today means jumping between a habit tracker, a to-do lis
 
 Platform-specific code is kept separate from the core data model and business logic so the iOS adaptation can reuse as much as possible. Cross-device sync is out of scope for Phase 1 but the schema is designed not to preclude it.
 
+## Tech stack
+
+Next.js (App Router) + React + TypeScript + Tailwind v4 on **Vercel**, backed by
+**Supabase** (Postgres + RLS + Auth). npm-workspaces monorepo: `apps/web` +
+`packages/{engine,config,types,ui}`. Desktop packaging (Tauri) and iOS come later.
+
 ## Status
 
-Early draft. The next step is a UI draft for the dashboard, using Section 7 of the [PRD](PRD.md) as the layout starting point. See the PRD's [Open Questions](PRD.md#11-open-questions) for the decisions still to be made (progress formula, ranked-system rules, integration scope, AI model choice, and tech stack).
+**In active build.** Done: monorepo scaffold, the pure scoring/ranking **engine**
+(spec-faithful, 32 tests, independently verified), the HUD shell, the full Supabase
+schema (migrations), Supabase auth wiring, and a first **security pass** (rate
+limiting, input validation, CSP/headers, DB hardening). In progress: auth UI +
+wiring to a live backend. See **[PROGRESS.md](PROGRESS.md)** to resume.
+
+## Docs map
+
+- **[PROGRESS.md](PROGRESS.md)** — live build status + how to run/verify (start here)
+- **[BUILD_PLAN.md](BUILD_PLAN.md)** — the production plan, phase by phase
+- **[SECURITY.md](SECURITY.md)** — security rules for the team, audit results, pre-launch checklist
+- **[PRD.md](PRD.md)** / **[points-ranking-system.md](points-ranking-system.md)** — product + the ranked-points spec
+
+## Security
+
+Security is being built in from the start (RLS, server-authoritative scoring,
+encrypted secrets, rate limiting, CSP). **Anyone contributing must read
+[SECURITY.md](SECURITY.md).** A full external audit + pen-test is required before
+public launch.

@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#04050a;color:#cdd8ea;font-family:'JetBrains Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit}
+  textarea,input{font-family:'Rajdhani',sans-serif}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+  @keyframes pulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.25)}}
+  @keyframes sweep{0%{transform:translateX(-120%)}100%{transform:translateX(420%)}}
+  @keyframes scanmove{from{transform:translateY(-100%)}to{transform:translateY(2200px)}}
+  @keyframes flick{0%,100%{opacity:.9}50%{opacity:1}93%{opacity:.6}94%{opacity:1}}
+  @keyframes dashflow{to{stroke-dashoffset:-340}}
+  @keyframes datasweep{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+  @keyframes glitch{0%{transform:translate(0,0) skewX(0);opacity:1}18%{transform:translate(-2px,1px) skewX(-10deg);opacity:.6}36%{transform:translate(2px,-1px) skewX(8deg);opacity:.85}54%{transform:translate(-1px,-1px) skewX(-4deg);opacity:.5}72%{transform:translate(1px,1px) skewX(3deg);opacity:.9}100%{transform:translate(0,0) skewX(0);opacity:1}}
+  @keyframes barpulse{0%,100%{opacity:.85}50%{opacity:1}}
+  @keyframes modalin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</helmet>
+
+<section style="background:#04050a;padding:60px 80px 110px;min-width:max-content">
+  <div style="display:flex;align-items:baseline;gap:18px;margin-bottom:8px">
+    <span style="font:700 13px/1 'JetBrains Mono';letter-spacing:.34em;color:#5fd0ff">HOME</span>
+    <span style="font:600 13px/1 'JetBrains Mono';letter-spacing:.22em;color:#6f7e95">DAILY DASHBOARD // OPERATIVE CONSOLE</span>
+  </div>
+  <div style="font:500 12px/1.5 'JetBrains Mono';letter-spacing:.04em;color:#4a576b;max-width:920px;margin-bottom:44px">Tabbed home base (HOME · WRITE · TRACK · HEALTH · AI · ACCOUNT). Points now run on the ranked spec: each day starts at a −100 deficit, five habits (20 pts each) open the Gate, tasks draw from a 60-pt pool, and the day's net is scaled by a streak multiplier before it moves your lifetime Rank Points across an 8-rank ladder. Complete your last habit on HOME to watch the Gate open.</div>
+
+  <div id="2a" style="position:relative;--bg:#06070c;--panel:#0b0f19;--line:rgba(95,175,255,.18);--cy:#5fd0ff;--vi:#b48cff;--mag:#ff66e0;--dim:#6f7e95;--txt:#cdd8ea;--grn:#3df0a0;--mono:'JetBrains Mono',ui-monospace,monospace;--disp:'Rajdhani',sans-serif">
+    <div style="position:absolute;top:-34px;left:0;display:flex;align-items:center;gap:10px">
+      <span style="font:700 12px/1 var(--mono);letter-spacing:.2em;color:#04050a;background:#5fd0ff;padding:5px 9px;box-shadow:0 0 16px rgba(95,208,255,.5)">HOME</span>
+      <span style="font:600 12px/1 var(--mono);letter-spacing:.24em;color:#5fd0ff">OPERATIVE CONSOLE</span>
+    </div>
+
+    <div style="position:relative;width:1480px;padding:26px;background:radial-gradient(120% 80% at 20% 0%,rgba(40,60,110,.18),transparent 60%),linear-gradient(180deg,#070910,#05060b);border:1px solid rgba(95,175,255,.22);overflow:hidden;background-image:linear-gradient(rgba(95,175,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(95,175,255,.035) 1px,transparent 1px);background-size:44px 44px,44px 44px,auto;background-color:#06070c">
+      <sc-if value="{{ crt }}" hint-placeholder-val="{{ true }}">
+      <div style="position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.16) 2px 3px);z-index:30;mix-blend-mode:overlay"></div>
+      <div style="position:absolute;left:0;right:0;top:0;height:140px;pointer-events:none;background:linear-gradient(180deg,rgba(95,208,255,.10),transparent);animation:scanmove 7s linear infinite;z-index:29;opacity:.5"></div>
+      </sc-if>
+      <svg style="position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.6" viewBox="0 0 1480 1200" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <defs>
+          <pattern id="pcb2a" width="220" height="220" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="#e0913f" stroke-width="1.4" stroke-opacity=".26" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M0 54 H86 L120 88 H220"></path>
+              <path d="M44 0 V64 L74 94 V220"></path>
+              <path d="M220 150 H132 L100 118"></path>
+              <path d="M120 220 V166 H176 V120"></path>
+              <path d="M0 176 H52 L74 154"></path>
+            </g>
+            <g fill="#e0913f" fill-opacity=".34">
+              <circle cx="86" cy="54" r="3.2"></circle>
+              <circle cx="74" cy="94" r="3.2"></circle>
+              <circle cx="132" cy="150" r="3"></circle>
+              <circle cx="176" cy="120" r="2.6"></circle>
+            </g>
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="1480" height="1200" fill="url(#pcb2a)"></rect>
+        <g fill="none" stroke="#e0913f" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1180 20 H1360 L1400 60 V150"></path>
+          <path d="M60 24 H150 L186 60"></path>
+          <path d="M24 300 V520 L60 556 H150"></path>
+        </g>
+        <g fill="#e0913f" fill-opacity=".55">
+          <circle cx="1400" cy="150" r="3.4"></circle>
+          <circle cx="186" cy="60" r="3"></circle>
+          <circle cx="150" cy="556" r="3"></circle>
+        </g>
+      </svg>
+
+      <!-- TOP BAR -->
+      <div style="position:relative;z-index:31;display:flex;align-items:center;justify-content:space-between;padding-bottom:16px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:26px;height:30px;border:2px solid var(--cy);border-bottom:none;clip-path:polygon(0 0,100% 0,100% 64%,50% 100%,0 64%);box-shadow:0 0 14px rgba(95,208,255,.5)"></div>
+          <div>
+            <div style="font:700 17px/1 var(--disp);letter-spacing:.28em;color:var(--txt)">OPERATIVE&nbsp;CONSOLE</div>
+            <div style="font:500 10px/1 var(--mono);letter-spacing:.26em;color:var(--dim);margin-top:4px">DAILY OPERATIONS CONSOLE</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:26px">
+          <div style="display:flex;align-items:center;gap:14px">
+            <sc-for list="{{ topConns }}" as="c" hint-placeholder-count="3">
+              <div style="display:flex;align-items:center;gap:7px"><span style="{{ c.dotStyle }}"></span><span style="font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--dim)">{{ c.label }}</span></div>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:8px 14px;border:1px solid var(--line);background:rgba(95,175,255,.05)">
+            <span style="font:600 11px/1 var(--mono);letter-spacing:.16em;color:var(--vi)">{{ rankName }} · R{{ rankNum }}</span>
+            <span style="width:1px;height:16px;background:var(--line)"></span>
+            <span style="font:700 13px/1 var(--disp);letter-spacing:.06em;color:var(--cy)">{{ dialPts }}<span style="font:500 9px/1 var(--mono);color:var(--dim);letter-spacing:.1em">&nbsp;PTS</span></span>
+            <span style="width:1px;height:16px;background:var(--line)"></span>
+            <span style="font:600 11px/1 var(--mono);letter-spacing:.08em;color:var(--mag)">🔥 {{ streakDays }}d</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB STRIP -->
+      <div style="position:relative;z-index:31;display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:2px">
+        <sc-for list="{{ nav }}" as="t" hint-placeholder-count="6">
+          <button onClick="{{ t.onClick }}" style="{{ t.itemStyle }}">
+            <span style="{{ t.iconStyle }}">{{ t.icon }}</span>
+            <span>{{ t.label }}</span>
+          </button>
+        </sc-for>
+      </div>
+
+      <!-- ============ HOME MODULE ============ -->
+      <sc-if value="{{ showHome }}" hint-placeholder-val="{{ true }}">
+      <div style="position:relative;z-index:31">
+
+        <!-- RANK BANNER -->
+        <div style="position:relative;display:flex;align-items:center;margin:16px 0 0;border:1px solid rgba(180,140,255,.3);background:linear-gradient(90deg,rgba(180,140,255,.12),rgba(95,208,255,.04) 55%,transparent),#0b0f19;overflow:hidden">
+          <div style="display:flex;align-items:center;gap:14px;padding:14px 24px;border-right:1px solid var(--line)">
+            <div style="width:36px;height:42px;flex:none;border:2px solid var(--vi);border-bottom:none;clip-path:polygon(0 0,100% 0,100% 64%,50% 100%,0 64%);box-shadow:0 0 14px rgba(180,140,255,.5);display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font:700 15px/1 var(--disp);color:var(--vi)">{{ rankNum }}</div>
+            <div>
+              <div style="font:700 22px/1 var(--disp);letter-spacing:.16em;color:var(--txt)">{{ rankName }}</div>
+              <div style="font:500 10px/1 var(--mono);letter-spacing:.24em;color:var(--dim);margin-top:5px">RANK {{ rankNum }} · TIER {{ rankTier }}</div>
+            </div>
+          </div>
+          <div style="flex:1;padding:12px 26px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:baseline;gap:12px">
+              <span style="font:700 34px/1 var(--disp);color:var(--cy);text-shadow:0 0 18px rgba(95,208,255,.35)">{{ dialPts }}</span>
+              <span style="font:600 10px/1 var(--mono);letter-spacing:.18em;color:var(--dim)">RANK POINTS</span>
+              <span style="flex:1"></span>
+              <span style="font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--dim)">{{ rankToNext }}</span>
+            </div>
+            <div style="height:8px;background:rgba(95,175,255,.1);position:relative;overflow:hidden"><div style="{{ rankBarStyle }}"></div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 22px;border-left:1px solid var(--line)">
+            <span style="{{ deltaStyle }}">{{ dayDelta }}</span>
+            <span style="font:500 9px/1 var(--mono);letter-spacing:.16em;color:var(--dim)">RANK PTS TODAY</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 24px;border-left:1px solid var(--line)">
+            <span style="font:700 22px/1 var(--disp);color:var(--mag)">🔥 {{ streakDays }}</span>
+            <span style="{{ streakTagStyle }}">{{ streakTag }}</span>
+          </div>
+          <button onClick="{{ onGoAccount }}" style="align-self:stretch;display:flex;align-items:center;gap:8px;padding:0 20px;background:rgba(180,140,255,.08);border:0;border-left:1px solid var(--line);color:var(--vi);font:700 10px/1 var(--mono);letter-spacing:.16em;cursor:pointer" style-hover="background:rgba(180,140,255,.16)">DETAILS ↗</button>
+        </div>
+
+        <!-- DATE STRIP -->
+        <div style="display:flex;align-items:center;gap:28px;padding:10px 2px 16px">
+          <div style="display:flex;align-items:flex-end;gap:14px">
+            <span style="font:700 76px/.8 var(--disp);letter-spacing:-.02em;color:var(--txt);text-shadow:0 0 24px rgba(95,208,255,.25)">{{ selDay }}</span>
+            <div style="padding-bottom:4px;position:relative" ref="{{ calRef }}">
+              <button onClick="{{ onToggleCal }}" style="display:flex;align-items:center;gap:9px;background:rgba(95,208,255,.06);border:1px solid var(--line);padding:6px 11px;cursor:pointer;font:700 18px/1 var(--disp);letter-spacing:.18em;color:var(--cy)" style-hover="background:rgba(95,208,255,.12);border-color:rgba(95,208,255,.4)">
+                <span>{{ selMonth }} 2026</span>
+                <span style="font:700 9px/1 var(--mono);color:var(--dim)">▼</span>
+              </button>
+              <div style="font:500 11px/1 var(--mono);letter-spacing:.3em;color:var(--dim);margin-top:10px">{{ selWeekday }} · DAY {{ selDayNum }} / 365</div>
+              <sc-if value="{{ calOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;top:calc(100% + 10px);left:0;z-index:60;width:296px;padding:16px;background:#0a0e18;border:1px solid rgba(95,208,255,.4);box-shadow:0 20px 54px rgba(0,0,0,.65),0 0 26px rgba(95,208,255,.12)">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:6px">
+                    <div style="display:flex;gap:5px">
+                      <button onClick="{{ onCalPrevY }}" style="{{ calPrevStyle }}">«</button>
+                      <button onClick="{{ onCalPrevM }}" style="{{ calPrevStyle }}">‹</button>
+                    </div>
+                    <span style="flex:1;text-align:center;font:700 14px/1 var(--disp);letter-spacing:.14em;color:var(--txt)">{{ calLabel }}</span>
+                    <div style="display:flex;gap:5px">
+                      <button onClick="{{ onCalNextM }}" style="{{ calNextStyle }}">›</button>
+                      <button onClick="{{ onCalNextY }}" style="{{ calNextStyle }}">»</button>
+                    </div>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:7px">
+                    <span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">S</span>
+                    <span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">M</span>
+                    <span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">T</span>
+                    <span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">W</span>
+                    <span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">T</span>
+                    <span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">F</span>
+                    <span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">S</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">
+                    <sc-for list="{{ calCells }}" as="c" hint-placeholder-count="35">
+                      <button onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.d }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+          <div style="flex:1;height:48px;position:relative;overflow:hidden;border-left:1px solid var(--line);border-right:1px solid var(--line)">
+            <svg viewBox="0 0 600 48" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
+              <polyline points="0,24 40,18 70,30 110,8 150,38 190,22 230,26 270,12 310,34 350,20 390,28 430,16 470,32 510,22 550,26 600,24" fill="none" stroke="rgba(95,208,255,.28)" stroke-width="1.2"></polyline>
+              <polyline points="0,24 40,18 70,30 110,8 150,38 190,22 230,26 270,12 310,34 350,20 390,28 430,16 470,32 510,22 550,26 600,24" fill="none" stroke="#5fd0ff" stroke-width="2" pathLength="100" stroke-dasharray="14 86" stroke-linecap="round" style="animation:datasweep 3s linear infinite;filter:drop-shadow(0 0 4px rgba(95,208,255,.8))"></polyline>
+            </svg>
+          </div>
+          <div style="text-align:right">
+            <div style="font:500 10px/1.4 var(--mono);letter-spacing:.12em;color:var(--dim)">SYS&nbsp;TIME&nbsp;14:32:08</div>
+            <div style="font:500 10px/1.4 var(--mono);letter-spacing:.12em;color:#3a4658">LAT 37.77 · LON -122.41</div>
+          </div>
+        </div>
+
+        <!-- DAY'S PROGRESS BAR -->
+        <div style="display:flex;align-items:center;gap:16px;padding:12px 16px;margin-bottom:18px;background:var(--panel);border:1px solid var(--line)">
+          <span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--cy)">{{ progLabel }}</span>
+          <div style="flex:1;height:12px;background:rgba(95,175,255,.1);position:relative;overflow:hidden">
+            <div style="{{ dayBarStyle }}"></div>
+            <div style="position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(4,6,12,.5) 22px 24px)"></div>
+          </div>
+          <span style="font:700 22px/1 var(--disp);color:var(--cy);text-shadow:0 0 14px rgba(95,208,255,.35);min-width:56px;text-align:right">{{ dial }}%</span>
+        </div>
+
+        <!-- MAIN GRID -->
+        <div style="display:grid;grid-template-columns:360px 1fr 400px;gap:18px;align-items:start">
+
+          <!-- LEFT COLUMN -->
+          <div style="display:flex;flex-direction:column;gap:18px">
+            <div style="position:relative;background:var(--panel);border:1px solid var(--line);padding:16px" style-before="content:'';position:absolute;top:-1px;left:-1px;width:14px;height:14px;border-top:2px solid var(--cy);border-left:2px solid var(--cy)" style-after="content:'';position:absolute;bottom:-1px;right:-1px;width:14px;height:14px;border-bottom:2px solid var(--cy);border-right:2px solid var(--cy)">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+                <span style="width:6px;height:6px;background:var(--cy);box-shadow:0 0 8px var(--cy)"></span>
+                <span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--cy)">DAILY HABITS</span>
+                <span style="{{ gateChipStyle }}"><span style="{{ gateChipDot }}"></span>GATE {{ gateLabel }}</span>
+                <span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span>
+                <span style="font:500 10px/1 var(--mono);color:var(--dim)">{{ hCount }}</span>
+              </div>
+              <sc-for list="{{ habitRows }}" as="row" hint-placeholder-count="5">
+                <button onClick="{{ row.onToggle }}" style="display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(95,175,255,.07);padding:11px 2px;cursor:pointer">
+                  <span style="{{ row.boxStyle }}">{{ row.mark }}</span>
+                  <span style="{{ row.labelStyle }}">{{ row.name }}</span>
+                  <span style="font:600 9px/1 var(--mono);letter-spacing:.12em;color:#3a4658">+20</span>
+                </button>
+              </sc-for>
+              <div style="font:500 9px/1.4 var(--mono);letter-spacing:.06em;color:#3a4658;margin-top:10px;padding-top:10px;border-top:1px solid rgba(95,175,255,.07)">{{ gateHint }}</div>
+            </div>
+            <div style="position:relative;background:var(--panel);border:1px solid var(--line);padding:16px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+                <span style="width:6px;height:6px;background:var(--vi);box-shadow:0 0 8px var(--vi)"></span>
+                <span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--vi)">TODAY'S TASKS</span>
+                <span style="font:600 9px/1 var(--mono);letter-spacing:.1em;color:#3a4658">POOL 60 · {{ perTaskLabel }}</span>
+                <span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span>
+                <span style="font:500 10px/1 var(--mono);color:var(--dim)">{{ tCount }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;max-height:240px;overflow-y:auto">
+                <sc-for list="{{ taskRows }}" as="row" hint-placeholder-count="4">
+                  <div style="display:flex;align-items:center;gap:8px;border-top:1px solid rgba(95,175,255,.07)">
+                    <button onClick="{{ row.onToggle }}" style="display:flex;align-items:center;gap:13px;flex:1;min-width:0;text-align:left;background:none;border:0;padding:11px 2px;cursor:pointer">
+                      <span style="{{ row.boxStyle }}">{{ row.mark }}</span>
+                      <span style="{{ row.labelStyle }}">{{ row.name }}</span>
+                      <span style="{{ row.tagStyle }}">{{ row.tag }}</span>
+                    </button>
+                    <button onClick="{{ row.onDelete }}" style="{{ row.delStyle }}" style-hover="color:#ff7a7a">✕</button>
+                  </div>
+                </sc-for>
+              </div>
+              <button onClick="{{ onAddTask }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:9px;background:rgba(180,140,255,.06);border:1px dashed rgba(180,140,255,.3);color:var(--vi);font:700 10px/1 var(--mono);letter-spacing:.2em;cursor:pointer" style-hover="background:rgba(180,140,255,.14)">+ ADD TASK</button>
+            </div>
+          </div>
+
+          <!-- CENTER COLUMN -->
+          <div style="display:flex;flex-direction:column;gap:18px">
+            <div style="position:relative;background:radial-gradient(80% 80% at 50% 40%,rgba(40,70,130,.22),var(--panel)),#0b0f19;border:1px solid rgba(95,175,255,.3);padding:24px 20px 26px;overflow:hidden" style-before="content:'';position:absolute;top:-1px;left:-1px;width:18px;height:18px;border-top:2px solid var(--cy);border-left:2px solid var(--cy)" style-after="content:'';position:absolute;bottom:-1px;right:-1px;width:18px;height:18px;border-bottom:2px solid var(--cy);border-right:2px solid var(--cy)">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                <span style="font:700 12px/1 var(--mono);letter-spacing:.26em;color:var(--cy)">DAY'S PROGRESS</span>
+                <span style="font:500 10px/1 var(--mono);letter-spacing:.16em;color:var(--dim)">HABITS · TASKS</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:38px;padding:6px 0 4px">
+                <div style="position:relative;width:268px;height:268px;flex:none">
+                  <div style="position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -90deg,rgba(95,175,255,.45) 0 .6deg,transparent .6deg 6deg);-webkit-mask:radial-gradient(circle,transparent 122px,#000 122px);mask:radial-gradient(circle,transparent 122px,#000 122px)"></div>
+                  <div style="{{ ringStyle }}"></div>
+                  <div style="position:absolute;inset:34px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#0b1018,#06070c);border:1px solid rgba(95,175,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center">
+                    <span style="font:700 70px/.85 var(--disp);letter-spacing:-.02em;color:var(--txt);text-shadow:0 0 26px rgba(95,208,255,.4)">{{ dial }}<span style="font:600 24px/1 var(--disp);color:var(--cy)">%</span></span>
+                    <span style="font:500 10px/1 var(--mono);letter-spacing:.24em;color:var(--dim);margin-top:8px">COMPLETE</span>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:14px;min-width:150px">
+                  <div><div style="font:700 30px/1 var(--disp);color:var(--cy)">{{ habitFrac }}</div><div style="font:500 10px/1 var(--mono);letter-spacing:.16em;color:var(--dim);margin-top:4px">HABITS DONE</div></div>
+                  <div><div style="font:700 30px/1 var(--disp);color:var(--vi)">{{ taskFrac }}</div><div style="font:500 10px/1 var(--mono);letter-spacing:.16em;color:var(--dim);margin-top:4px">TASKS DONE</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TODAY'S SCORE LEDGER -->
+            <div style="position:relative;background:var(--panel);border:1px solid var(--line);padding:16px" style-before="content:'';position:absolute;top:-1px;left:-1px;width:14px;height:14px;border-top:2px solid var(--vi);border-left:2px solid var(--vi)">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+                <span style="width:6px;height:6px;background:var(--vi);box-shadow:0 0 8px var(--vi)"></span>
+                <span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--vi)">TODAY'S SCORE</span>
+                <span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span>
+                <span style="{{ gateChipStyle }}"><span style="{{ gateChipDot }}"></span>GATE {{ gateLabel }}</span>
+              </div>
+              <sc-if value="{{ scoreIsToday }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;flex-direction:column;gap:9px">
+                  <div style="display:flex;align-items:center;gap:10px"><span style="font:500 12px/1 var(--disp);color:var(--txt)">Habits</span><span style="font:600 10px/1 var(--mono);color:var(--dim)">{{ lgHabits }}</span><span style="flex:1;border-bottom:1px dotted rgba(95,175,255,.18)"></span><span style="font:700 13px/1 var(--disp);color:var(--cy)">{{ lgHabitPts }}</span></div>
+                  <div style="display:flex;align-items:center;gap:10px"><span style="font:500 12px/1 var(--disp);color:var(--txt)">Daily deficit</span><span style="flex:1;border-bottom:1px dotted rgba(95,175,255,.18)"></span><span style="font:700 13px/1 var(--disp);color:#ff7a7a">−100</span></div>
+                  <div style="display:flex;align-items:center;gap:10px;opacity:{{ lgTaskOpacity }}"><span style="font:500 12px/1 var(--disp);color:var(--txt)">Task pool</span><span style="font:600 10px/1 var(--mono);color:var(--dim)">{{ lgTask }}</span><span style="flex:1;border-bottom:1px dotted rgba(95,175,255,.18)"></span><span style="{{ lgTaskPtsStyle }}">{{ lgTaskPts }}</span></div>
+                  <div style="display:flex;align-items:center;gap:10px;opacity:{{ lgBonusOpacity }}"><span style="font:500 12px/1 var(--disp);color:var(--txt)">All-tasks bonus</span><span style="flex:1;border-bottom:1px dotted rgba(95,175,255,.18)"></span><span style="{{ lgBonusStyle }}">{{ lgBonusPts }}</span></div>
+                  <sc-if value="{{ lgHasHeld }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;align-items:center;gap:8px;padding:7px 9px;background:rgba(255,177,61,.08);border:1px solid rgba(255,177,61,.28)"><span style="font:600 9px/1 var(--mono);letter-spacing:.1em;color:#ffb13d">⧗ HELD {{ lgHeld }}</span><span style="flex:1"></span><span style="font:500 8px/1.3 var(--mono);color:var(--dim);text-align:right">50% GRACE · OPEN GATE TMR</span></div>
+                  </sc-if>
+                  <div style="display:flex;align-items:center;gap:10px;margin-top:2px;padding-top:9px;border-top:1px solid var(--line)"><span style="font:700 11px/1 var(--mono);letter-spacing:.14em;color:var(--dim)">NET SCORE</span><span style="flex:1"></span><span style="{{ lgNetStyle }}">{{ lgNet }}</span></div>
+                  <div style="display:flex;align-items:center;gap:10px"><span style="font:500 11px/1 var(--mono);letter-spacing:.1em;color:var(--dim)">× STREAK {{ lgMult }}</span><span style="font:600 9px/1 var(--mono);letter-spacing:.1em;color:{{ lgDirColor }}">{{ lgDir }} · {{ lgStreakLen }}D</span><span style="flex:1"></span></div>
+                  <div style="display:flex;align-items:center;gap:10px;padding:9px 11px;background:{{ lgChangeBg }};border:1px solid {{ lgChangeBorder }}"><span style="font:700 11px/1 var(--mono);letter-spacing:.14em;color:var(--txt)">RANK POINTS TODAY</span><span style="flex:1"></span><span style="{{ lgChangeStyle }}">{{ lgChange }}</span></div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ scoreNotToday }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:14px 4px">
+                  <div style="font:500 12px/1.5 var(--disp);color:#8c98ab">Scoring runs on the current day only. You're viewing a past or future date.</div>
+                  <button onClick="{{ onGoToday }}" style="background:rgba(95,208,255,.1);border:1px solid rgba(95,208,255,.4);color:var(--cy);font:700 10px/1 var(--mono);letter-spacing:.14em;padding:9px 14px;cursor:pointer" style-hover="background:rgba(95,208,255,.2)">JUMP TO TODAY ↩</button>
+                </div>
+              </sc-if>
+            </div>
+
+          </div>
+
+          <!-- RIGHT COLUMN — DAY SCHEDULE -->
+          <div style="display:flex;flex-direction:column;gap:18px">
+            <div style="position:relative;height:560px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);padding:16px" style-before="content:'';position:absolute;top:-1px;left:-1px;width:14px;height:14px;border-top:2px solid var(--cy);border-left:2px solid var(--cy)">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+                <span style="width:6px;height:6px;background:var(--cy);box-shadow:0 0 8px var(--cy)"></span>
+                <span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--cy)">SCHEDULE</span>
+                <span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span>
+                <span style="font:500 10px/1 var(--mono);color:var(--dim)">{{ selWeekday }} {{ selDay }}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--line)">
+                <input type="time" value="{{ fStart }}" onChange="{{ onFStart }}" style="background:rgba(4,6,12,.6);border:1px solid var(--line);color:var(--cy);font:600 11px/1 var(--mono);padding:6px 5px;outline:none;color-scheme:dark">
+                <span style="font:600 9px/1 var(--mono);color:var(--dim)">TO</span>
+                <input type="time" value="{{ fEnd }}" onChange="{{ onFEnd }}" style="background:rgba(4,6,12,.6);border:1px solid var(--line);color:var(--cy);font:600 11px/1 var(--mono);padding:6px 5px;outline:none;color-scheme:dark">
+                <input value="{{ fTitle }}" onChange="{{ onFTitle }}" placeholder="Event…" style="flex:1;min-width:0;background:rgba(4,6,12,.6);border:1px solid var(--line);color:var(--txt);font:500 12px/1 var(--disp);padding:6px 7px;outline:none" style-focus="border-color:rgba(95,208,255,.5)">
+                <button onClick="{{ onEvtAdd }}" style="flex:none;background:rgba(95,208,255,.12);border:1px solid rgba(95,208,255,.4);color:var(--cy);font:700 10px/1 var(--mono);letter-spacing:.1em;padding:7px 9px;cursor:pointer" style-hover="background:rgba(95,208,255,.2)">+ ADD</button>
+              </div>
+              <div style="position:relative;flex:1;overflow-y:auto;margin-top:10px;min-height:0">
+                <div style="{{ timelineStyle }}">
+                  <sc-for list="{{ hourRows }}" as="hr" hint-placeholder-count="19">
+                    <div>
+                      <div style="{{ hr.lineStyle }}"></div>
+                      <span style="{{ hr.labelStyle }}">{{ hr.label }}</span>
+                    </div>
+                  </sc-for>
+                  <sc-for list="{{ evtRows }}" as="e" hint-placeholder-count="4">
+                    <div style="{{ e.blockStyle }}">
+                      <div style="display:flex;align-items:center;gap:6px">
+                        <button onClick="{{ e.onToggle }}" style="{{ e.dotStyle }}"></button>
+                        <span style="{{ e.rangeStyle }}">{{ e.range }}</span>
+                        <span style="flex:1"></span>
+                        <button onClick="{{ e.onDelete }}" style="{{ e.delStyle }}" style-hover="color:#ff7a7a">✕</button>
+                      </div>
+                      <input value="{{ e.title }}" onChange="{{ e.onTitle }}" style="{{ e.titleStyle }}">
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      </sc-if>
+
+      <!-- ============ WRITE ============ -->
+      <sc-if value="{{ showWrite }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative;z-index:31;padding-bottom:8px">
+        <div style="display:flex;align-items:center;gap:14px;padding:18px 0 16px;border-bottom:1px solid var(--line);margin-bottom:20px">
+          <span style="font:700 30px/1 var(--disp);color:var(--txt)">WRITE</span>
+          <span style="font:500 11px/1 var(--mono);letter-spacing:.22em;color:var(--dim)">DAILY JOURNAL</span>
+          <div style="position:relative" ref="{{ calRef }}">
+            <button onClick="{{ onToggleCal }}" style="display:flex;align-items:center;gap:9px;background:rgba(95,208,255,.06);border:1px solid var(--line);padding:8px 12px;cursor:pointer;font:700 12px/1 var(--mono);letter-spacing:.14em;color:var(--cy)" style-hover="background:rgba(95,208,255,.12);border-color:rgba(95,208,255,.4)">
+              <span style="font:700 13px/1 var(--disp)">▦</span><span>{{ selWeekdayShort }} · {{ selMonthShort }} {{ selD }}</span><span style="font:700 8px/1 var(--mono);color:var(--dim)">▼</span>
+            </button>
+            <sc-if value="{{ calOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;top:calc(100% + 10px);left:0;z-index:60;width:296px;padding:16px;background:#0a0e18;border:1px solid rgba(95,208,255,.4);box-shadow:0 20px 54px rgba(0,0,0,.65),0 0 26px rgba(95,208,255,.12)">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:6px">
+                  <div style="display:flex;gap:5px"><button onClick="{{ onCalPrevY }}" style="{{ calPrevStyle }}">«</button><button onClick="{{ onCalPrevM }}" style="{{ calPrevStyle }}">‹</button></div>
+                  <span style="flex:1;text-align:center;font:700 14px/1 var(--disp);letter-spacing:.14em;color:var(--txt)">{{ calLabel }}</span>
+                  <div style="display:flex;gap:5px"><button onClick="{{ onCalNextM }}" style="{{ calNextStyle }}">›</button><button onClick="{{ onCalNextY }}" style="{{ calNextStyle }}">»</button></div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:7px">
+                  <span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">S</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">M</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">T</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">W</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">T</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">F</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">S</span>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">
+                  <sc-for list="{{ calCells }}" as="c" hint-placeholder-count="35"><button onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.d }}</button></sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+          <span style="flex:1"></span>
+          <span style="{{ writeBadgeStyle }}">{{ writeBadge }}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start">
+          <div style="display:flex;flex-direction:column;gap:18px">
+            <div style="background:var(--panel);border:1px solid var(--line);padding:18px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="width:6px;height:6px;background:var(--vi);box-shadow:0 0 8px var(--vi)"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--vi)">NEW ENTRY</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span><span style="font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--dim)">{{ selWeekdayShort }} {{ selD }} {{ selMonthShort }}</span></div>
+              <div style="font:500 14px/1.5 var(--disp);color:var(--cy);padding:12px 14px;border-left:2px solid var(--vi);background:rgba(180,140,255,.06);margin-bottom:14px">▌ {{ prompt }}</div>
+              <input value="{{ wTitle }}" onChange="{{ onWTitle }}" placeholder="Entry title…" style="width:100%;background:rgba(4,6,12,.6);border:1px solid var(--line);color:var(--txt);font:600 18px/1.2 var(--disp);padding:11px 13px;outline:none;margin-bottom:10px" style-focus="border-color:rgba(95,208,255,.4)">
+              <textarea value="{{ wText }}" onChange="{{ onWText }}" placeholder="Begin entry…" style="width:100%;height:210px;resize:none;background:rgba(4,6,12,.6);border:1px solid var(--line);color:var(--txt);font:500 15px/1.6 var(--disp);padding:14px;outline:none" style-focus="border-color:rgba(95,208,255,.4)"></textarea>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap">
+                <span style="font:600 9px/1 var(--mono);letter-spacing:.14em;color:var(--dim)">MOOD</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ moodChips }}" as="m" hint-placeholder-count="5"><button onClick="{{ m.onClick }}" style="{{ m.style }}">{{ m.label }}</button></sc-for></div>
+                <span style="flex:1"></span>
+                <span style="font:500 9px/1 var(--mono);letter-spacing:.14em;color:var(--dim)">{{ wWordCount }} WORDS</span>
+                <button onClick="{{ onSend }}" style="flex:none;display:flex;align-items:center;gap:8px;background:rgba(95,208,255,.14);border:1px solid rgba(95,208,255,.4);color:var(--cy);font:700 11px/1 var(--mono);letter-spacing:.12em;padding:10px 18px;cursor:pointer" style-hover="background:rgba(95,208,255,.24)">SEND ▸</button>
+              </div>
+            </div>
+            <div style="background:var(--panel);border:1px solid var(--line);padding:18px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="width:6px;height:6px;background:var(--cy);box-shadow:0 0 8px var(--cy)"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--cy)">ENTRIES · {{ selMonthShort }} {{ selD }}</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span><span style="font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--dim)">{{ dayEntryCount }}</span></div>
+              <sc-if value="{{ hasDayEntries }}" hint-placeholder-val="{{ true }}">
+                <sc-for list="{{ dayEntries }}" as="e" hint-placeholder-count="2">
+                  <div style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-top:1px solid rgba(95,175,255,.07)">
+                    <div style="display:flex;align-items:center;gap:10px"><span style="font:700 10px/1 var(--mono);letter-spacing:.12em;color:var(--cy)">{{ e.time }}</span><span style="font:700 15px/1.2 var(--disp);color:var(--txt)">{{ e.title }}</span><span style="flex:1"></span><span style="{{ e.moodStyle }}">{{ e.mood }}</span></div>
+                    <div style="font:500 13px/1.5 var(--disp);color:#8c98ab">{{ e.text }}</div>
+                  </div>
+                </sc-for>
+              </sc-if>
+              <sc-if value="{{ noDayEntries }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:26px 0;text-align:center;font:500 12px/1.5 var(--disp);color:#54617a">No entries for this day yet — write one above.</div>
+              </sc-if>
+            </div>
+          </div>
+          <div style="background:var(--panel);border:1px solid var(--line);padding:18px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="width:6px;height:6px;background:var(--mag);box-shadow:0 0 8px var(--mag)"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--mag)">JOURNAL HISTORY</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span><span style="font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--dim)">28-DAY STREAK</span></div>
+            <sc-for list="{{ journalHistory }}" as="h" hint-placeholder-count="6">
+              <button onClick="{{ h.onClick }}" style="display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(95,175,255,.07);padding:12px 2px;cursor:pointer" style-hover="background:rgba(95,208,255,.04)">
+                <div style="display:flex;align-items:center;gap:10px"><span style="font:700 10px/1 var(--mono);letter-spacing:.12em;color:var(--cy)">{{ h.dateLabel }}</span><span style="font:600 12px/1.2 var(--disp);color:var(--txt)">{{ h.title }}</span><span style="flex:1"></span><span style="{{ h.moodStyle }}">{{ h.mood }}</span></div>
+                <div style="font:500 12px/1.4 var(--disp);color:#8c98ab">{{ h.text }}</div>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- ============ TRACK ============ -->
+      <sc-if value="{{ showTrack }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative;z-index:31;padding-bottom:8px">
+        <div style="display:flex;align-items:baseline;gap:14px;padding:18px 0 16px;border-bottom:1px solid var(--line);margin-bottom:20px">
+          <span style="font:700 30px/1 var(--disp);color:var(--txt)">TRACK</span>
+          <span style="font:500 11px/1 var(--mono);letter-spacing:.22em;color:var(--dim)">PROGRESS OVER TIME</span>
+          <span style="flex:1"></span>
+          <span style="font:600 10px/1 var(--mono);letter-spacing:.18em;color:#ffb13d;border:1px solid rgba(255,177,61,.35);padding:5px 9px">DRAFT</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px">
+          <div style="background:var(--panel);border:1px solid var(--line);padding:16px"><div style="font:700 34px/1 var(--disp);color:var(--mag)">{{ streakDays }}</div><div style="font:500 9px/1 var(--mono);letter-spacing:.18em;color:var(--dim);margin-top:8px">CURRENT STREAK · DAYS</div></div>
+          <div style="background:var(--panel);border:1px solid var(--line);padding:16px"><div style="font:700 34px/1 var(--disp);color:var(--vi)">{{ streakBest }}</div><div style="font:500 9px/1 var(--mono);letter-spacing:.18em;color:var(--dim);margin-top:8px">BEST STREAK · DAYS</div></div>
+          <div style="background:var(--panel);border:1px solid var(--line);padding:16px"><div style="font:700 34px/1 var(--disp);color:var(--cy)">{{ heatAvg }}</div><div style="font:500 9px/1 var(--mono);letter-spacing:.18em;color:var(--dim);margin-top:8px">AVG COMPLETION · 30D</div></div>
+          <div style="background:var(--panel);border:1px solid var(--line);padding:16px"><div style="font:700 34px/1 var(--disp);color:#3df0a0">{{ dialPts }}</div><div style="font:500 9px/1 var(--mono);letter-spacing:.18em;color:var(--dim);margin-top:8px">LIFETIME RANK POINTS</div></div>
+        </div>
+
+        <!-- 30-DAY COMPLETION CALENDAR HEATMAP -->
+        <div style="background:var(--panel);border:1px solid var(--line);padding:18px;margin-bottom:18px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px"><span style="width:6px;height:6px;background:#3df0a0;box-shadow:0 0 8px #3df0a0"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:#3df0a0">DAILY COMPLETION</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span>
+            <div style="display:flex;align-items:center;gap:14px">
+              <span style="display:flex;align-items:center;gap:5px;font:600 9px/1 var(--mono);letter-spacing:.08em;color:var(--dim)"><span style="width:9px;height:9px;background:rgba(61,240,160,.55);border:1px solid #3df0a0"></span>&gt;90%</span>
+              <span style="display:flex;align-items:center;gap:5px;font:600 9px/1 var(--mono);letter-spacing:.08em;color:var(--dim)"><span style="width:9px;height:9px;background:rgba(255,210,61,.5);border:1px solid #ffd23d"></span>50–90%</span>
+              <span style="display:flex;align-items:center;gap:5px;font:600 9px/1 var(--mono);letter-spacing:.08em;color:var(--dim)"><span style="width:9px;height:9px;background:rgba(255,107,107,.5);border:1px solid #ff6b6b"></span>&lt;50%</span>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:7px">
+            <span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">SUN</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">MON</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">TUE</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">WED</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">THU</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">FRI</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">SAT</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">
+            <sc-for list="{{ heatCells }}" as="c" hint-placeholder-count="35">
+              <div style="{{ c.style }}"><sc-if value="{{ c.filled }}" hint-placeholder-val="{{ true }}"><span style="{{ c.numStyle }}">{{ c.d }}</span><span style="{{ c.pctStyle }}">{{ c.pct }}</span></sc-if></div>
+            </sc-for>
+          </div>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font:500 9px/1 var(--mono);letter-spacing:.1em;color:#3a4658"><span>JUN 01</span><span>30-DAY WINDOW · TODAY OUTLINED</span><span>JUN 30</span></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px">
+          <div style="background:var(--panel);border:1px solid var(--line);padding:18px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="width:6px;height:6px;background:var(--cy);box-shadow:0 0 8px var(--cy)"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--cy)">COMPLETION %</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span><span style="font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--dim)">30 DAYS</span></div>
+            <div style="position:relative;height:150px">
+              <svg viewBox="0 0 680 150" preserveAspectRatio="none" style="width:100%;height:100%">
+                <defs><linearGradient id="tk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd0ff" stop-opacity=".35"></stop><stop offset="1" stop-color="#5fd0ff" stop-opacity="0"></stop></linearGradient></defs>
+                <polygon points="0,110 48,98 96,116 144,82 192,90 240,64 288,76 336,56 384,72 432,48 480,60 528,52 576,64 624,40 680,50 680,150 0,150" fill="url(#tk1)"></polygon>
+                <polyline points="0,110 48,98 96,116 144,82 192,90 240,64 288,76 336,56 384,72 432,48 480,60 528,52 576,64 624,40 680,50" fill="none" stroke="#5fd0ff" stroke-width="2"></polyline>
+              </svg>
+            </div>
+          </div>
+          <div style="background:var(--panel);border:1px solid var(--line);padding:18px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="width:6px;height:6px;background:#e0913f;box-shadow:0 0 8px #e0913f"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:#e0913f">RANK POINTS EARNED</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span><span style="font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--dim)">30 DAYS</span></div>
+            <div style="position:relative;height:150px">
+              <svg viewBox="0 0 680 150" preserveAspectRatio="none" style="width:100%;height:100%">
+                <defs><linearGradient id="tk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0913f" stop-opacity=".32"></stop><stop offset="1" stop-color="#e0913f" stop-opacity="0"></stop></linearGradient></defs>
+                <polygon points="0,120 48,116 96,118 144,104 192,106 240,92 288,96 336,84 384,80 432,70 480,74 528,58 576,62 624,44 680,38 680,150 0,150" fill="url(#tk2)"></polygon>
+                <polyline points="0,120 48,116 96,118 144,104 192,106 240,92 288,96 336,84 384,80 432,70 480,74 528,58 576,62 624,44 680,38" fill="none" stroke="#e0913f" stroke-width="2"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div style="background:var(--panel);border:1px solid var(--line);padding:18px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="width:6px;height:6px;background:var(--vi);box-shadow:0 0 8px var(--vi)"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--vi)">HABIT CONSISTENCY</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span><span style="font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--dim)">LAST 30 DAYS</span></div>
+<div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid rgba(95,175,255,.07)"><span style="flex:none;width:180px;font:500 13px/1.2 var(--disp);color:var(--txt)">Write once a day</span><div style="flex:1;height:8px;background:rgba(95,175,255,.1)"><div style="width:93%;height:100%;background:linear-gradient(90deg,var(--vi),var(--cy))"></div></div><span style="flex:none;width:40px;text-align:right;font:700 13px/1 var(--disp);color:var(--cy)">93%</span><span style="flex:none;width:44px;text-align:right;font:600 10px/1 var(--mono);color:var(--mag)">🔥17d</span></div>
+<div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid rgba(95,175,255,.07)"><span style="flex:none;width:180px;font:500 13px/1.2 var(--disp);color:var(--txt)">Draw once a day</span><div style="flex:1;height:8px;background:rgba(95,175,255,.1)"><div style="width:79%;height:100%;background:linear-gradient(90deg,var(--vi),var(--cy))"></div></div><span style="flex:none;width:40px;text-align:right;font:700 13px/1 var(--disp);color:var(--cy)">79%</span><span style="flex:none;width:44px;text-align:right;font:600 10px/1 var(--mono);color:var(--mag)">🔥9d</span></div>
+<div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid rgba(95,175,255,.07)"><span style="flex:none;width:180px;font:500 13px/1.2 var(--disp);color:var(--txt)">Learn something new</span><div style="flex:1;height:8px;background:rgba(95,175,255,.1)"><div style="width:61%;height:100%;background:linear-gradient(90deg,var(--vi),var(--cy))"></div></div><span style="flex:none;width:40px;text-align:right;font:700 13px/1 var(--disp);color:var(--cy)">61%</span><span style="flex:none;width:44px;text-align:right;font:600 10px/1 var(--mono);color:var(--mag)">🔥3d</span></div>
+<div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid rgba(95,175,255,.07)"><span style="flex:none;width:180px;font:500 13px/1.2 var(--disp);color:var(--txt)">Read 20 pages</span><div style="flex:1;height:8px;background:rgba(95,175,255,.1)"><div style="width:86%;height:100%;background:linear-gradient(90deg,var(--vi),var(--cy))"></div></div><span style="flex:none;width:40px;text-align:right;font:700 13px/1 var(--disp);color:var(--cy)">86%</span><span style="flex:none;width:44px;text-align:right;font:600 10px/1 var(--mono);color:var(--mag)">🔥12d</span></div>
+<div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid rgba(95,175,255,.07)"><span style="flex:none;width:180px;font:500 13px/1.2 var(--disp);color:var(--txt)">Meditate 10 minutes</span><div style="flex:1;height:8px;background:rgba(95,175,255,.1)"><div style="width:54%;height:100%;background:linear-gradient(90deg,var(--vi),var(--cy))"></div></div><span style="flex:none;width:40px;text-align:right;font:700 13px/1 var(--disp);color:var(--cy)">54%</span><span style="flex:none;width:44px;text-align:right;font:600 10px/1 var(--mono);color:var(--mag)">🔥2d</span></div>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- ============ HEALTH ============ -->
+      <sc-if value="{{ showHealth }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative;z-index:31;padding-bottom:8px">
+        <div style="display:flex;align-items:center;gap:14px;padding:18px 0 16px;border-bottom:1px solid var(--line);margin-bottom:20px">
+          <span style="font:700 30px/1 var(--disp);color:var(--txt)">HEALTH</span>
+          <span style="font:500 11px/1 var(--mono);letter-spacing:.22em;color:var(--dim)">via MYFITNESSPAL</span>
+          <div style="position:relative" ref="{{ calRef }}">
+            <button onClick="{{ onToggleCal }}" style="display:flex;align-items:center;gap:9px;background:rgba(95,208,255,.06);border:1px solid var(--line);padding:8px 12px;cursor:pointer;font:700 12px/1 var(--mono);letter-spacing:.14em;color:var(--cy)" style-hover="background:rgba(95,208,255,.12);border-color:rgba(95,208,255,.4)">
+              <span style="font:700 13px/1 var(--disp)">▦</span><span>{{ selWeekdayShort }} · {{ selMonthShort }} {{ selD }}</span><span style="font:700 8px/1 var(--mono);color:var(--dim)">▼</span>
+            </button>
+            <sc-if value="{{ calOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;top:calc(100% + 10px);left:0;z-index:60;width:296px;padding:16px;background:#0a0e18;border:1px solid rgba(95,208,255,.4);box-shadow:0 20px 54px rgba(0,0,0,.65),0 0 26px rgba(95,208,255,.12)">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:6px">
+                  <div style="display:flex;gap:5px"><button onClick="{{ onCalPrevY }}" style="{{ calPrevStyle }}">«</button><button onClick="{{ onCalPrevM }}" style="{{ calPrevStyle }}">‹</button></div>
+                  <span style="flex:1;text-align:center;font:700 14px/1 var(--disp);letter-spacing:.14em;color:var(--txt)">{{ calLabel }}</span>
+                  <div style="display:flex;gap:5px"><button onClick="{{ onCalNextM }}" style="{{ calNextStyle }}">›</button><button onClick="{{ onCalNextY }}" style="{{ calNextStyle }}">»</button></div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:7px">
+                  <span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">S</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">M</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">T</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">W</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">T</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">F</span><span style="text-align:center;font:600 9px/1 var(--mono);color:#3a4658">S</span>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">
+                  <sc-for list="{{ calCells }}" as="c" hint-placeholder-count="35"><button onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.d }}</button></sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+          <span style="flex:1"></span>
+          <span style="{{ healthBadgeStyle }}">{{ healthBadge }}</span>
+        </div>
+        <sc-if value="{{ healthHasData }}" hint-placeholder-val="{{ true }}">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px">
+          <sc-for list="{{ healthMetrics }}" as="m" hint-placeholder-count="4">
+            <div style="background:var(--panel);border:1px solid var(--line);padding:16px"><div style="font:500 9px/1 var(--mono);letter-spacing:.16em;color:var(--dim)">{{ m.label }}</div><div style="font:700 30px/1 var(--disp);color:var(--txt);margin:10px 0 4px">{{ m.val }}<span style="font-size:12px;color:var(--dim)">{{ m.target }}</span></div><div style="height:6px;background:rgba(95,175,255,.1)"><div style="{{ m.barStyle }}"></div></div></div>
+          </sc-for>
+        </div>
+        <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:18px">
+          <div style="background:var(--panel);border:1px solid var(--line);padding:18px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="width:6px;height:6px;background:#3df0a0;box-shadow:0 0 8px #3df0a0"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:#3df0a0">WEEKLY STEPS</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span><span style="font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--dim)">MON–SUN</span></div>
+            <div style="display:flex;align-items:flex-end;gap:14px;height:180px;padding-top:10px">
+              <sc-for list="{{ weekBars }}" as="b" hint-placeholder-count="7">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end"><div style="{{ b.barStyle }}"></div><span style="{{ b.labelStyle }}">{{ b.label }}</span></div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="background:var(--panel);border:1px solid var(--line);padding:18px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="width:6px;height:6px;background:var(--vi);box-shadow:0 0 8px var(--vi)"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--vi)">MACROS</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span><span style="font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--dim)">{{ selMonthShort }} {{ selD }}</span></div>
+            <sc-for list="{{ macros }}" as="m" hint-placeholder-count="4">
+              <div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 9px/1 var(--mono);letter-spacing:.16em;color:var(--dim)">{{ m.label }}</span><span style="font:600 14px/1 var(--disp);color:var(--txt)">{{ m.val }}<span style="color:var(--dim);font-size:10px">g</span></span></div><div style="height:6px;background:rgba(95,175,255,.1);margin-top:6px"><div style="{{ m.barStyle }}"></div></div></div>
+            </sc-for>
+            <div style="margin-top:6px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between"><span style="font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--dim)">{{ healthSync }}</span><span style="{{ healthConnStyle }}">{{ healthConn }}</span></div>
+          </div>
+        </div>
+        </sc-if>
+        <sc-if value="{{ healthNoData }}" hint-placeholder-val="{{ false }}">
+          <div style="background:var(--panel);border:1px solid var(--line);padding:60px 18px;text-align:center">
+            <div style="font:700 40px/1 var(--disp);color:#2a3444;margin-bottom:14px">◍</div>
+            <div style="font:600 14px/1.4 var(--disp);color:#8c98ab;margin-bottom:6px">No health data for this date</div>
+            <div style="font:500 11px/1.5 var(--mono);letter-spacing:.06em;color:#54617a">{{ healthEmptyMsg }}</div>
+          </div>
+        </sc-if>
+      </div>
+      </sc-if>
+
+      <!-- ============ AI ============ -->
+      <sc-if value="{{ showAI }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative;z-index:31;padding-bottom:8px">
+        <div style="display:flex;align-items:baseline;gap:14px;padding:18px 0 16px;border-bottom:1px solid var(--line);margin-bottom:20px">
+          <span style="font:700 30px/1 var(--disp);color:var(--txt)">AI</span>
+          <span style="font:500 11px/1 var(--mono);letter-spacing:.22em;color:var(--dim)">ASSISTANT · ONLINE</span>
+          <span style="flex:1"></span>
+          <span style="font:600 10px/1 var(--mono);letter-spacing:.18em;color:#ffb13d;border:1px solid rgba(255,177,61,.35);padding:5px 9px">DRAFT</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start">
+          <div style="background:var(--panel);border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;min-height:520px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="width:6px;height:6px;background:var(--cy);box-shadow:0 0 8px var(--cy)"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--cy)">CONVERSATION</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span><span style="font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--dim)">GPT · PRIVATE</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:16px;padding:4px 2px 16px">
+<div style="display:flex;gap:10px;max-width:82%"><span style="flex:none;width:26px;height:26px;border:1px solid var(--cy);display:flex;align-items:center;justify-content:center;font:700 11px/1 var(--disp);color:var(--cy)">AI</span><div style="background:rgba(95,208,255,.08);border:1px solid rgba(95,208,255,.2);border-left:2px solid var(--cy);padding:11px 13px;font:500 14px/1.5 var(--disp);color:var(--txt)">Morning. You're 1 habit from opening today's Gate — finish Meditate and your task points unlock, protecting your 17-day streak.</div></div>
+<div style="display:flex;gap:10px;max-width:82%;align-self:flex-end;flex-direction:row-reverse"><div style="background:rgba(180,140,255,.1);border:1px solid rgba(180,140,255,.25);padding:11px 13px;font:500 14px/1.5 var(--disp);color:var(--txt)">What happens to my task points if I don't?</div></div>
+<div style="display:flex;gap:10px;max-width:82%"><span style="flex:none;width:26px;height:26px;border:1px solid var(--cy);display:flex;align-items:center;justify-content:center;font:700 11px/1 var(--disp);color:var(--cy)">AI</span><div style="background:rgba(95,208,255,.08);border:1px solid rgba(95,208,255,.2);border-left:2px solid var(--cy);padding:11px 13px;font:500 14px/1.5 var(--disp);color:var(--txt)">They go to Held Points — one day of grace at 50%. Open the Gate tomorrow and half of them release; miss it and they expire.</div></div>
+<div style="display:flex;gap:10px;max-width:82%;align-self:flex-end;flex-direction:row-reverse"><div style="background:rgba(180,140,255,.1);border:1px solid rgba(180,140,255,.25);padding:11px 13px;font:500 14px/1.5 var(--disp);color:var(--txt)">How consistent was I this week?</div></div>
+<div style="display:flex;gap:10px;max-width:82%"><span style="flex:none;width:26px;height:26px;border:1px solid var(--cy);display:flex;align-items:center;justify-content:center;font:700 11px/1 var(--disp);color:var(--cy)">AI</span><div style="background:rgba(95,208,255,.08);border:1px solid rgba(95,208,255,.2);border-left:2px solid var(--cy);padding:11px 13px;font:500 14px/1.5 var(--disp);color:var(--txt)">78% completion, up 12% on last week. Writing and reading are your anchors; meditation is slipping (54%).</div></div>
+            </div>
+            <div style="display:flex;gap:8px;padding-top:14px;border-top:1px solid var(--line)">
+              <input placeholder="Ask your assistant…" style="flex:1;background:rgba(4,6,12,.6);border:1px solid var(--line);color:var(--txt);font:500 14px/1.4 var(--disp);padding:11px 13px;outline:none" style-focus="border-color:rgba(95,208,255,.5)">
+              <button style="flex:none;background:rgba(95,208,255,.14);border:1px solid rgba(95,208,255,.4);color:var(--cy);font:700 12px/1 var(--mono);letter-spacing:.1em;padding:0 16px;cursor:pointer" style-hover="background:rgba(95,208,255,.24)">SEND</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:18px">
+            <div style="background:var(--panel);border:1px solid var(--line);padding:18px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="width:6px;height:6px;background:var(--vi);box-shadow:0 0 8px var(--vi)"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--vi)">QUICK ACTIONS</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span></div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+<button style="display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:rgba(95,208,255,.05);border:1px solid var(--line);padding:11px 13px;color:var(--txt);font:500 13px/1.2 var(--disp);cursor:pointer" style-hover="border-color:rgba(95,208,255,.45);background:rgba(95,208,255,.1)"><span style="color:var(--cy);font:700 12px/1 var(--disp)">▸</span>Plan my day</button>
+<button style="display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:rgba(95,208,255,.05);border:1px solid var(--line);padding:11px 13px;color:var(--txt);font:500 13px/1.2 var(--disp);cursor:pointer" style-hover="border-color:rgba(95,208,255,.45);background:rgba(95,208,255,.1)"><span style="color:var(--cy);font:700 12px/1 var(--disp)">▸</span>Summarize this week</button>
+<button style="display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:rgba(95,208,255,.05);border:1px solid var(--line);padding:11px 13px;color:var(--txt);font:500 13px/1.2 var(--disp);cursor:pointer" style-hover="border-color:rgba(95,208,255,.45);background:rgba(95,208,255,.1)"><span style="color:var(--cy);font:700 12px/1 var(--disp)">▸</span>Appraise a goal</button>
+<button style="display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:rgba(95,208,255,.05);border:1px solid var(--line);padding:11px 13px;color:var(--txt);font:500 13px/1.2 var(--disp);cursor:pointer" style-hover="border-color:rgba(95,208,255,.45);background:rgba(95,208,255,.1)"><span style="color:var(--cy);font:700 12px/1 var(--disp)">▸</span>Where am I slipping?</button>
+              </div>
+            </div>
+            <div style="background:var(--panel);border:1px solid var(--line);padding:18px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="width:6px;height:6px;background:#3df0a0;box-shadow:0 0 8px #3df0a0"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:#3df0a0">CAPABILITIES</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span></div>
+              <div style="display:flex;flex-direction:column;gap:12px;font:500 12px/1.5 var(--disp);color:var(--dim)">
+                <div>◇ Plans your day around Google Calendar events, habits and tasks.</div>
+                <div>◇ Summarizes progress &amp; consistency over any window.</div>
+                <div>◇ Appraises completed goals and awards rank points.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- ============ ACCOUNT ============ -->
+      <sc-if value="{{ showAccount }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative;z-index:31;padding-bottom:8px">
+        <div style="display:flex;align-items:baseline;gap:14px;padding:18px 0 16px;border-bottom:1px solid var(--line);margin-bottom:20px">
+          <span style="font:700 30px/1 var(--disp);color:var(--txt)">ACCOUNT</span>
+          <span style="font:500 11px/1 var(--mono);letter-spacing:.22em;color:var(--dim)">OPERATIVE PROFILE</span>
+          <span style="flex:1"></span>
+          <span style="font:600 10px/1 var(--mono);letter-spacing:.18em;color:#ffb13d;border:1px solid rgba(255,177,61,.35);padding:5px 9px">DRAFT</span>
+        </div>
+        <div style="background:var(--panel);border:1px solid var(--line);padding:18px;display:flex;align-items:center;gap:26px;margin-bottom:14px;background:radial-gradient(80% 120% at 12% 0%,rgba(180,140,255,.16),var(--panel)),#0b0f19">
+          <div style="width:76px;height:88px;flex:none;border:2px solid var(--vi);border-bottom:none;clip-path:polygon(0 0,100% 0,100% 64%,50% 100%,0 64%);box-shadow:0 0 22px rgba(180,140,255,.5);display:flex;align-items:flex-start;justify-content:center;padding-top:14px;font:700 30px/1 var(--disp);color:var(--vi)">{{ rankNum }}</div>
+          <div style="flex:none">
+            <div style="font:700 34px/1 var(--disp);letter-spacing:.14em;color:var(--txt)">{{ rankName }}</div>
+            <div style="font:500 11px/1 var(--mono);letter-spacing:.24em;color:var(--dim);margin-top:8px">RANK {{ rankNum }} · TIER {{ rankTier }}</div>
+          </div>
+          <div style="flex:1;padding-left:26px;border-left:1px solid var(--line)">
+            <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 40px/1 var(--disp);color:var(--cy);text-shadow:0 0 18px rgba(95,208,255,.3)">{{ dialPts }}</span><span style="font:600 10px/1 var(--mono);letter-spacing:.16em;color:var(--dim)">RANK POINTS</span><span style="flex:1"></span><span style="font:500 10px/1 var(--mono);color:var(--dim)">{{ rankToNext }}</span></div>
+            <div style="height:8px;background:rgba(95,175,255,.1);margin-top:10px"><div style="{{ rankBarStyle }}"></div></div>
+          </div>
+          <div style="flex:none;text-align:center;padding-left:24px;border-left:1px solid var(--line)"><div style="font:700 30px/1 var(--disp);color:var(--mag)">🔥 {{ streakDays }}</div><div style="font:500 9px/1 var(--mono);letter-spacing:.16em;color:var(--dim);margin-top:6px">DAY STREAK · BEST {{ streakBest }}</div></div>
+        </div>
+
+        <!-- SMALL CONNECTIONS BOX (opens popout) -->
+        <button onClick="{{ onOpenLink }}" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:linear-gradient(90deg,rgba(61,240,160,.08),transparent 55%),var(--panel);border:1px solid var(--line);padding:13px 16px;margin-bottom:18px;cursor:pointer" style-hover="border-color:rgba(61,240,160,.4)">
+          <span style="width:32px;height:32px;flex:none;border:1px solid rgba(61,240,160,.4);display:flex;align-items:center;justify-content:center;font:700 15px/1 var(--disp);color:#3df0a0">⇄</span>
+          <span style="flex:1"><span style="display:block;font:700 14px/1.1 var(--disp);letter-spacing:.04em;color:var(--txt)">Linked apps</span><span style="display:block;font:500 9px/1 var(--mono);letter-spacing:.13em;color:var(--dim);margin-top:5px">{{ connCount }} CONNECTED · GOOGLE CALENDAR · MYFITNESSPAL · CANVAS · GOOGLE HEALTH…</span></span>
+          <span style="font:700 10px/1 var(--mono);letter-spacing:.16em;color:#3df0a0">MANAGE ↗</span>
+        </button>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px">
+          <!-- SCORING MODEL -->
+          <div style="background:var(--panel);border:1px solid var(--line);padding:18px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="width:6px;height:6px;background:var(--cy);box-shadow:0 0 8px var(--cy)"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--cy)">SCORING MODEL</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span><span style="font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--dim)">PER DAY</span></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;gap:10px"><span style="font:500 12px/1 var(--disp);color:var(--txt)">Habits · 5 × 20</span><span style="flex:1;border-bottom:1px dotted rgba(95,175,255,.16)"></span><span style="font:700 13px/1 var(--disp);color:var(--cy)">+100</span></div>
+              <div style="display:flex;align-items:center;gap:10px"><span style="font:500 12px/1 var(--disp);color:var(--txt)">Daily deficit</span><span style="flex:1;border-bottom:1px dotted rgba(95,175,255,.16)"></span><span style="font:700 13px/1 var(--disp);color:#ff7a7a">−100</span></div>
+              <div style="display:flex;align-items:center;gap:10px"><span style="font:500 12px/1 var(--disp);color:var(--txt)">Task pool · all done</span><span style="flex:1;border-bottom:1px dotted rgba(95,175,255,.16)"></span><span style="font:700 13px/1 var(--disp);color:var(--cy)">+60</span></div>
+              <div style="display:flex;align-items:center;gap:10px"><span style="font:500 12px/1 var(--disp);color:var(--txt)">All-tasks bonus</span><span style="flex:1;border-bottom:1px dotted rgba(95,175,255,.16)"></span><span style="font:700 13px/1 var(--disp);color:var(--cy)">+25</span></div>
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(61,240,160,.07);border:1px solid rgba(61,240,160,.28)"><span style="font:700 11px/1 var(--mono);letter-spacing:.12em;color:var(--txt)">MAX DAILY NET</span><span style="flex:1"></span><span style="font:700 15px/1 var(--disp);color:#3df0a0">+85</span></div>
+              <div style="display:flex;align-items:center;gap:10px"><span style="font:500 12px/1 var(--disp);color:var(--dim)">Streak multiplier</span><span style="flex:1;border-bottom:1px dotted rgba(95,175,255,.16)"></span><span style="font:600 11px/1 var(--mono);color:var(--vi)">up to ×2.5</span></div>
+              <div style="display:flex;align-items:center;gap:10px"><span style="font:500 12px/1 var(--disp);color:var(--dim)">Held points</span><span style="flex:1;border-bottom:1px dotted rgba(95,175,255,.16)"></span><span style="font:600 11px/1 var(--mono);color:#ffb13d">1-day · 50%</span></div>
+              <div style="display:flex;align-items:center;gap:10px"><span style="font:500 12px/1 var(--disp);color:var(--dim)">Goal appraisal</span><span style="flex:1;border-bottom:1px dotted rgba(95,175,255,.16)"></span><span style="font:600 11px/1 var(--mono);color:var(--dim)">+50–1,000</span></div>
+            </div>
+          </div>
+
+          <!-- RANK LADDER -->
+          <div style="background:var(--panel);border:1px solid var(--line);padding:18px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="width:6px;height:6px;background:var(--vi);box-shadow:0 0 8px var(--vi)"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:var(--vi)">RANK LADDER</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span><span style="font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--dim)">R8 → R1</span></div>
+            <sc-for list="{{ ladderRows }}" as="r" hint-placeholder-count="8">
+              <div style="{{ r.rowStyle }}"><span style="{{ r.numStyle }}">{{ r.rlabel }}</span><span style="{{ r.nameStyle }}">{{ r.name }}</span><span style="{{ r.metaStyle }}">{{ r.meta }}</span><span style="{{ r.badgeStyle }}">{{ r.badge }}</span></div>
+            </sc-for>
+          </div>
+
+          <!-- HABITS (replaces connected sources) -->
+          <div style="background:var(--panel);border:1px solid var(--line);padding:18px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="width:6px;height:6px;background:#3df0a0;box-shadow:0 0 8px #3df0a0"></span><span style="font:700 11px/1 var(--mono);letter-spacing:.2em;color:#3df0a0">DAILY HABITS</span><span style="flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)"></span><span style="font:500 10px/1 var(--mono);color:var(--dim)">{{ habitCount }}</span></div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <sc-for list="{{ habitMgrRows }}" as="h" hint-placeholder-count="5">
+                <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);background:rgba(4,6,12,.4)">
+                  <span style="width:6px;height:6px;flex:none;background:var(--cy);box-shadow:0 0 6px var(--cy)"></span>
+                  <input value="{{ h.name }}" onChange="{{ h.onName }}" style="flex:1;min-width:0;background:transparent;border:0;color:var(--txt);font:600 13px/1.1 var(--disp);outline:none">
+                  <button onClick="{{ h.onRemove }}" style="flex:none;width:22px;height:22px;background:none;border:0;color:#54617a;font:700 12px/1 var(--mono);cursor:pointer" style-hover="color:#ff7a7a">✕</button>
+                </div>
+              </sc-for>
+              <sc-if value="{{ habitCanAdd }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;gap:6px;margin-top:2px">
+                  <input value="{{ newHabit }}" onChange="{{ onNewHabit }}" onKeyDown="{{ onNewHabitKey }}" placeholder="New habit…" style="flex:1;min-width:0;background:rgba(4,6,12,.6);border:1px solid var(--line);color:var(--txt);font:500 13px/1.1 var(--disp);padding:9px 10px;outline:none" style-focus="border-color:rgba(95,208,255,.5)">
+                  <button onClick="{{ onAddHabit }}" style="flex:none;background:rgba(95,208,255,.12);border:1px solid rgba(95,208,255,.4);color:var(--cy);font:700 10px/1 var(--mono);letter-spacing:.1em;padding:0 13px;cursor:pointer" style-hover="background:rgba(95,208,255,.2)">+ ADD</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ habitAtCap }}" hint-placeholder-val="{{ false }}">
+                <div style="font:600 9px/1.4 var(--mono);letter-spacing:.12em;color:#ffb13d;padding:7px 2px">● CAP REACHED · 5 / 5 · REMOVE ONE TO ADD ANOTHER</div>
+              </sc-if>
+              <button onClick="{{ onOpenHome }}" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:6px;padding:9px;background:rgba(95,208,255,.05);border:1px dashed rgba(95,208,255,.3);color:var(--cy);font:700 10px/1 var(--mono);letter-spacing:.18em;cursor:pointer" style-hover="background:rgba(95,208,255,.12)">OPEN ON HOME ↗</button>
+              <div style="font:500 9px/1.5 var(--mono);letter-spacing:.04em;color:#3a4658;padding:2px 2px">Completing all 5 opens today's Gate — unlocking task &amp; goal points.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- ============ LINK-A-SOURCE POPOUT ============ -->
+      <sc-if value="{{ linkOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;inset:0;z-index:80;display:flex;align-items:center;justify-content:center">
+        <div onClick="{{ onCloseLink }}" style="position:absolute;inset:0;background:rgba(2,4,10,.78)"></div>
+        <div style="position:relative;width:560px;max-width:92%;max-height:88%;overflow:auto;background:radial-gradient(120% 80% at 15% 0%,rgba(40,60,110,.2),transparent 60%),#0a0e18;border:1px solid rgba(95,208,255,.4);box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 30px rgba(95,208,255,.12);padding:22px;animation:modalin .22s ease">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+            <span style="width:8px;height:8px;background:var(--cy);box-shadow:0 0 8px var(--cy)"></span>
+            <span style="font:700 15px/1 var(--disp);letter-spacing:.22em;color:var(--txt)">LINK A SOURCE</span>
+            <span style="flex:1"></span>
+            <button onClick="{{ onCloseLink }}" style="width:28px;height:28px;background:rgba(95,208,255,.06);border:1px solid var(--line);color:var(--dim);font:700 13px/1 var(--mono);cursor:pointer" style-hover="color:#ff7a7a">✕</button>
+          </div>
+          <div style="font:500 11px/1.5 var(--mono);letter-spacing:.04em;color:var(--dim);margin-bottom:18px">Authorize an integration to flow data in automatically. Each connection is optional and can be revoked anytime.</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <sc-for list="{{ sourceRows }}" as="s" hint-placeholder-count="6">
+              <div style="display:flex;align-items:center;gap:13px;padding:12px;border:1px solid var(--line);background:rgba(4,6,12,.45)">
+                <span style="{{ s.iconStyle }}">{{ s.icon }}</span>
+                <div style="flex:1;min-width:0"><div style="font:600 14px/1.1 var(--disp);color:var(--txt)">{{ s.name }}</div><div style="{{ s.statusStyle }}">{{ s.status }}</div></div>
+                <button onClick="{{ s.onToggle }}" style="{{ s.btnStyle }}">{{ s.btnLabel }}</button>
+              </div>
+            </sc-for>
+          </div>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font:500 9px/1.5 var(--mono);letter-spacing:.06em;color:#3a4658">◇ Tokens stored securely via OAuth · connectors are pluggable — more sources over time.</div>
+        </div>
+      </div>
+      </sc-if>
+
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;startPoints&quot;: {&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:3315,&quot;min&quot;:0,&quot;max&quot;:6600,&quot;step&quot;:15,&quot;unit&quot;:&quot; pts&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Ranked System&quot;},
+  &quot;crt&quot;: {&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Display&quot;}
+}">
+class Component extends DCLogic {
+  RANKS = [
+    { r:8, name:'SUBHUMAN',           start:0,    t2:50,   t1:150,  end:300 },
+    { r:7, name:'CHUD',               start:300,  t2:375,  t1:525,  end:750 },
+    { r:6, name:'CHADLING',           start:750,  t2:850,  t1:1050, end:1350 },
+    { r:5, name:'TRULY INSPIRED',     start:1350, t2:1475, t1:1725, end:2100 },
+    { r:4, name:'HIGH TIER HUMAN',    start:2100, t2:2250, t1:2550, end:3000 },
+    { r:3, name:'DIVINE INTERVENTION',start:3000, t2:3175, t1:3525, end:4050 },
+    { r:2, name:'LOW TIER GOD',       start:4050, t2:4250, t1:4650, end:5250 },
+    { r:1, name:'HIM',                start:5250, t2:5475, t1:5925, end:6600 },
+  ];
+
+  state = {
+    activeTab: 'home',
+    dial: 65,
+    habits: [
+      { name: 'Write once a day', done: true },
+      { name: 'Draw once a day', done: true },
+      { name: 'Learn something new', done: true },
+      { name: 'Read 20 pages', done: true },
+      { name: 'Meditate 10 minutes', done: false },
+    ],
+    tasks: [
+      { name: 'Ship PRD review v0.2', tag: 'WORK', done: false },
+      { name: 'Reply to Canvas thread', tag: 'CANVAS', done: true },
+      { name: 'Grocery run', tag: 'HOME', done: false },
+      { name: 'Call dentist', tag: 'HOME', done: true },
+    ],
+    posStreakPrev: 17,
+    negStreakPrev: 0,
+    bestStreak: 24,
+    selY: 2026, selM: 5, selD: 30,
+    calY: 2026, calM: 5, calOpen: false,
+    dispPts: 0,
+    schedule: [
+      { start: 540, end: 660, title: 'Deep work \u2014 dashboard build', tag: 'SHIP V1', done: true },
+      { start: 750, end: 810, title: 'Gym + lunch', tag: 'HEALTH', done: false },
+      { start: 840, end: 900, title: 'Design review w/ team', tag: 'SHIP V1', done: false },
+      { start: 1080, end: 1140, title: 'Read / wind down', tag: 'CONSIST.', done: false },
+    ],
+    fStart: '09:00', fEnd: '10:00', fTitle: '',
+    journal: {
+      '2026-06-30': [ { time:'06:40', title:'Morning pages', mood:'CALM', text:'Woke early. Coffee, then mapped the day around the 2 PM review. Calm start.' } ],
+      '2026-06-29': [ { time:'21:10', title:'Schedule redesign shipped', mood:'FOCUSED', text:'Shipped the schedule redesign. Momentum is real.' } ],
+      '2026-06-28': [ { time:'19:30', title:'Recovered after the gym', mood:'TIRED', text:'Slow start, recovered after the gym. Sleep debt showing.' } ],
+      '2026-06-27': [ { time:'17:45', title:'Three hours, uninterrupted', mood:'PROUD', text:'Deep work block finally uninterrupted for 3 hours.' } ],
+      '2026-06-26': [ { time:'20:05', title:'Rank math, reworked', mood:'CURIOUS', text:'Reworked the rank system math with the assistant.' } ],
+      '2026-06-25': [ { time:'22:15', title:'Screens off', mood:'CALM', text:'Off day. Read instead of screens. Worth it.' } ],
+    },
+    wTitle: '', wText: '', wMood: 'FOCUSED',
+    sources: [
+      { name:'Google Calendar', key:'G-CAL', connected:true, syncing:false },
+      { name:'MyFitnessPal', key:'MFP', connected:true, syncing:false },
+      { name:'Canvas', key:'CANVAS', connected:true, syncing:true },
+      { name:'Google Health', key:'G-HEALTH', connected:false, syncing:false },
+      { name:'Apple Health', key:'A-HEALTH', connected:false, syncing:false },
+      { name:'Notion', key:'NOTION', connected:false, syncing:false },
+    ],
+    linkOpen: false,
+    newHabit: '',
+  };
+
+  componentDidMount() {
+    const targetDial = this.computeProgress();
+    const targetPts = this.livePts();
+    const t0 = performance.now();
+    const dur = 1300;
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      this.setState({ dial: Math.round(targetDial * e) });
+      if (k < 1) this._raf = requestAnimationFrame(step);
+    };
+    this._raf = requestAnimationFrame(step);
+    this._fallback = setTimeout(() => this.setState({ dial: targetDial }), dur + 140);
+    this.animateDisp(targetPts, dur);
+  }
+
+  componentDidUpdate(prevProps) {
+    if (prevProps && prevProps.startPoints !== this.props.startPoints) {
+      this.animateDisp(this.livePts(), 500);
+    }
+  }
+
+  componentWillUnmount() {
+    cancelAnimationFrame(this._raf);
+    cancelAnimationFrame(this._pRaf);
+    clearTimeout(this._fallback);
+    if (this._closeCal) document.removeEventListener('mousedown', this._closeCal);
+  }
+
+  // ---------- engine ----------
+  mult(len) { return Math.min(2.5, 1 + 0.15 * (Math.max(1, len) - 1)); }
+
+  rankInfo(ptsRaw) {
+    const p = Math.max(0, ptsRaw);
+    let R = this.RANKS[this.RANKS.length - 1];
+    for (const r of this.RANKS) { if (p < r.end) { R = r; break; } }
+    let tier, ts, te;
+    if (p < R.t2) { tier = 'III'; ts = R.start; te = R.t2; }
+    else if (p < R.t1) { tier = 'II'; ts = R.t2; te = R.t1; }
+    else { tier = 'I'; ts = R.t1; te = R.end; }
+    const capped = p >= 6600;
+    const pct = capped ? 100 : Math.max(0, Math.min(100, (p - ts) / (te - ts) * 100));
+    const toNext = capped ? 0 : Math.max(0, Math.ceil(te - p));
+    let nextLabel;
+    if (capped) nextLabel = 'MAX RANK';
+    else if (tier === 'III') nextLabel = 'TO TIER II';
+    else if (tier === 'II') nextLabel = 'TO TIER I';
+    else nextLabel = 'TO RANK ' + (R.r - 1);
+    return { r: R.r, name: R.name, tier, pct, toNext, nextLabel, start: R.start, end: R.end };
+  }
+
+  score() {
+    const habits = this.state.habits, tasks = this.state.tasks;
+    const hPlanned = habits.length;
+    const hDone = habits.filter(h => h.done).length;
+    const hPts = hDone * 20;
+    const deficit = -100;
+    const gate = hDone >= 5;
+    const tPlanned = tasks.length;
+    const tDone = tasks.filter(t => t.done).length;
+    const perTask = tPlanned > 0 ? 60 / tPlanned : 0;
+    const taskRaw = perTask * tDone;
+    const allTasks = tPlanned > 0 && tDone === tPlanned;
+    const bonusRaw = allTasks ? 25 : 0;
+    const taskEarned = gate ? taskRaw : 0;
+    const bonus = gate ? bonusRaw : 0;
+    const held = gate ? 0 : (taskRaw + bonusRaw);
+    const net = hPts + deficit + taskEarned + bonus;
+    const positive = net > 0;
+    const streakLen = positive ? this.state.posStreakPrev + 1 : this.state.negStreakPrev + 1;
+    const m = this.mult(streakLen);
+    const change = net * m;
+    return { hPlanned, hDone, hPts, gate, tPlanned, tDone, perTask, taskEarned, allTasks, bonus, held, net, positive, streakLen, m, change };
+  }
+
+  basePts() { return (this.props.startPoints != null ? this.props.startPoints : 3315); }
+  livePts() { return this.basePts() + this.score().change; }
+
+  computeProgress() {
+    const h = this.state.habits, t = this.state.tasks;
+    const hp = h.length ? h.filter(x => x.done).length / h.length : 0;
+    const tp = t.length ? t.filter(x => x.done).length / t.length : 0;
+    return Math.round((hp * 0.5 + tp * 0.5) * 100);
+  }
+
+  animateDisp(target, dur) {
+    cancelAnimationFrame(this._pRaf);
+    const from = this.state.dispPts;
+    const diff = target - from;
+    if (Math.abs(diff) < 0.5) { this.setState({ dispPts: target }); return; }
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      this.setState({ dispPts: from + diff * e });
+      if (k < 1) this._pRaf = requestAnimationFrame(step);
+    };
+    this._pRaf = requestAnimationFrame(step);
+  }
+
+  animateDial(target, dur) {
+    cancelAnimationFrame(this._raf);
+    clearTimeout(this._fallback);
+    const from = this.state.dial;
+    const diff = target - from;
+    if (Math.abs(diff) < 0.5) { this.setState({ dial: target }); return; }
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      this.setState({ dial: Math.round(from + diff * e) });
+      if (k < 1) this._raf = requestAnimationFrame(step);
+    };
+    this._raf = requestAnimationFrame(step);
+  }
+
+  after() {
+    this.animateDial(this.computeProgress(), 650);
+    this.animateDisp(this.livePts(), 500);
+  }
+
+  // ---------- interactions ----------
+  toggleCal() {
+    const open = !this.state.calOpen;
+    this.setState({ calOpen: open });
+    if (open && !this._closeCal) {
+      this._closeCal = (e) => {
+        if (this.state.calOpen && this._calEl && !this._calEl.contains(e.target)) this.setState({ calOpen: false });
+      };
+      document.addEventListener('mousedown', this._closeCal);
+    }
+  }
+
+  toggle(kind, i) {
+    this.setState(
+      (s) => ({ [kind]: s[kind].map((x, j) => (j === i ? { ...x, done: !x.done } : x)) }),
+      () => this.after()
+    );
+  }
+
+  parseHM(s) {
+    const m = /^(\d{1,2}):(\d{2})/.exec(s || '');
+    if (!m) return null;
+    return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+  }
+
+  evtToggle(i) { this.setState((s) => ({ schedule: s.schedule.map((x, j) => (j === i ? { ...x, done: !x.done } : x)) })); }
+  evtDelete(i) { this.setState((s) => ({ schedule: s.schedule.filter((_, j) => j !== i) })); }
+  evtTitle(i, v) { this.setState((s) => ({ schedule: s.schedule.map((x, j) => (j === i ? { ...x, title: v } : x)) })); }
+  evtAdd() {
+    const st = this.parseHM(this.state.fStart), en = this.parseHM(this.state.fEnd);
+    if (st == null || en == null || en <= st) return;
+    this.setState((s) => ({ schedule: [...s.schedule, { start: st, end: en, title: s.fTitle || 'New block', tag: 'GOAL', done: false }], fTitle: '' }));
+  }
+
+  calShift(deltaM) {
+    this.setState((s) => {
+      let m = s.calM + deltaM, y = s.calY;
+      while (m < 0) { m += 12; y -= 1; }
+      while (m > 11) { m -= 12; y += 1; }
+      return { calM: m, calY: y };
+    });
+  }
+
+  itemAdd(kind) {
+    if (kind === 'habits' && this.state.habits.length >= 5) return;
+    const item = kind === 'tasks' ? { name: 'New task', tag: 'HOME', done: false } : { name: 'New habit', done: false };
+    this.setState((s) => ({ [kind]: [...s[kind], item] }), () => this.after());
+  }
+  itemDelete(kind, i) { this.setState((s) => ({ [kind]: s[kind].filter((_, j) => j !== i) }), () => this.after()); }
+  itemRename(kind, i, v) { this.setState((s) => ({ [kind]: s[kind].map((x, j) => (j === i ? { ...x, name: v } : x)) })); }
+
+  addHabit() {
+    const n = (this.state.newHabit || '').trim();
+    if (!n || this.state.habits.length >= 5) return;
+    this.setState((s) => ({ habits: [...s.habits, { name: n, done: false }], newHabit: '' }), () => this.after());
+  }
+
+  dateKey(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+
+  journalAdd() {
+    const t = (this.state.wText || '').trim();
+    if (!t) return;
+    const key = this.dateKey(this.state.selY, this.state.selM, this.state.selD);
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0'), mm = String(now.getMinutes()).padStart(2, '0');
+    const entry = { time: `${hh}:${mm}`, title: (this.state.wTitle || '').trim() || 'Untitled entry', mood: this.state.wMood, text: t };
+    this.setState((s) => { const j = { ...s.journal }; j[key] = [...(j[key] || []), entry]; return { journal: j, wTitle: '', wText: '' }; });
+  }
+
+  sourceToggle(i) { this.setState((s) => ({ sources: s.sources.map((x, j) => (j === i ? { ...x, connected: !x.connected, syncing: false } : x)) })); }
+
+  hRand(y, m, d, salt) {
+    let n = Math.abs((y * 73856093) ^ ((m + 1) * 19349663) ^ (d * 83492791) ^ (salt * 2654435761)) % 2147483647;
+    n = (n * 48271 + 1) % 2147483647;
+    return (n % 100000) / 100000;
+  }
+  healthFor(y, m, d) {
+    return {
+      cal: Math.round(1650 + this.hRand(y, m, d, 1) * 550),
+      protein: Math.round(80 + this.hRand(y, m, d, 2) * 70),
+      steps: Math.round(4200 + this.hRand(y, m, d, 3) * 7800),
+      sleep: Math.round(66 + this.hRand(y, m, d, 4) * 30),
+      carbs: Math.round(150 + this.hRand(y, m, d, 5) * 110),
+      fat: Math.round(40 + this.hRand(y, m, d, 6) * 40),
+      fiber: Math.round(14 + this.hRand(y, m, d, 7) * 18),
+    };
+  }
+  completionFor(y, m, d) {
+    let base = 55 + this.hRand(y, m, d, 11) * 45;
+    if (this.hRand(y, m, d, 12) < 0.18) base = 30 + this.hRand(y, m, d, 13) * 24;
+    return Math.round(Math.max(22, Math.min(100, base)));
+  }
+
+  renderVals() {
+    const cy = '#5fd0ff', vi = '#b48cff', dim = '#6f7e95', txt = '#cdd8ea', grn = '#3df0a0', mag = '#ff66e0';
+    const red = '#ff7a7a';
+    const mono = "'JetBrains Mono',ui-monospace,monospace";
+    const disp = "'Rajdhani',sans-serif";
+    const pad = (n) => (n < 10 ? '0' + n : '' + n);
+    const fmt = (n) => { const r = Math.round(n * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };
+    const sfmt = (n) => { const r = Math.round(n * 10) / 10; const a = Math.abs(r); const s = Number.isInteger(a) ? String(a) : a.toFixed(1); return (r < 0 ? '\u2212' : '+') + s; };
+
+    const monthNames = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+    const weekdayNames = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+    const todayY = 2026, todayM = 5, todayD = 30;
+    const selY = this.state.selY, selM = this.state.selM, selD = this.state.selD;
+    const isToday = (selY === todayY && selM === todayM && selD === todayD);
+    const selObj = new Date(selY, selM, selD);
+    const selWeekday = weekdayNames[selObj.getDay()];
+    const selDayNum = Math.round((Date.UTC(selY, selM, selD) - Date.UTC(selY, 0, 0)) / 86400000);
+    const selKey = this.dateKey(selY, selM, selD);
+
+    // ----- engine values -----
+    const S = this.score();
+    const live = this.livePts();
+    const RI = this.rankInfo(live);
+    const dispPtsShown = Math.round(this.state.dispPts);
+
+    // ----- habits / tasks rows -----
+    const tagColors = { WORK: cy, CANVAS: '#ffb13d', HOME: vi };
+    const mkRows = (arr, kind, locked) => arr.map((x, i) => {
+      const done = locked ? false : x.done;
+      return {
+        name: x.name, tag: x.tag || '',
+        onToggle: locked ? (() => {}) : (() => this.toggle(kind, i)),
+        onDelete: locked ? (() => {}) : (() => this.itemDelete(kind, i)),
+        delStyle: `flex:none;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:${locked ? '#2a3444' : '#54617a'};font:700 13px/1 ${mono};cursor:${locked ? 'default' : 'pointer'}`,
+        mark: done ? '\u2713' : '',
+        boxStyle: done
+          ? `width:18px;height:18px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid ${cy};background:rgba(95,208,255,.16);color:${cy};font:700 11px/1 ${mono};box-shadow:0 0 10px rgba(95,208,255,.35)`
+          : `width:18px;height:18px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid ${locked ? 'rgba(120,150,190,.2)' : 'rgba(120,150,190,.45)'};background:transparent;color:transparent`,
+        labelStyle: done
+          ? `flex:1;font:500 14px/1.2 ${disp};letter-spacing:.02em;color:${dim};text-decoration:line-through;text-decoration-color:rgba(111,126,149,.55)`
+          : `flex:1;font:500 14px/1.2 ${disp};letter-spacing:.02em;color:${locked ? '#54617a' : txt}`,
+        tagStyle: `font:600 9px/1 ${mono};letter-spacing:.12em;color:${tagColors[x.tag] || dim};opacity:${done ? .5 : (locked ? .4 : 1)}`,
+      };
+    });
+    const habitRows = mkRows(this.state.habits, 'habits', !isToday);
+    const taskRows = mkRows(this.state.tasks, 'tasks', !isToday);
+    const hDoneShown = isToday ? S.hDone : 0;
+    const tDoneShown = isToday ? S.tDone : 0;
+    const dialShown = isToday ? this.state.dial : 0;
+
+    // ----- gate chip / ledger -----
+    const gateOpen = S.gate;
+    const gateLabel = gateOpen ? 'OPEN' : 'CLOSED';
+    const gateColor = gateOpen ? grn : '#ffb13d';
+    const gateChipStyle = `display:flex;align-items:center;gap:6px;font:700 9px/1 ${mono};letter-spacing:.14em;color:${gateColor};border:1px solid ${gateOpen ? 'rgba(61,240,160,.4)' : 'rgba(255,177,61,.4)'};padding:4px 8px`;
+    const gateChipDot = `width:6px;height:6px;border-radius:50%;background:${gateColor};box-shadow:0 0 8px ${gateColor}` + (gateOpen ? '' : ';animation:blink 1.4s infinite');
+    const toOpen = Math.max(0, 5 - S.hDone);
+    const gateHint = gateOpen
+      ? 'GATE OPEN \u00b7 task & goal points now count toward today\u2019s score.'
+      : `GATE CLOSED \u00b7 ${toOpen} more habit${toOpen === 1 ? '' : 's'} to unlock the 60-pt task pool.`;
+    const perTaskLabel = S.tPlanned > 0 ? `${fmt(S.perTask)}/TASK` : 'NO TASKS';
+
+    // ----- rank / banner -----
+    const deltaChange = isToday ? S.change : 0;
+    const dayDelta = (deltaChange >= 0 ? '\u25b2 ' : '\u25bc ') + sfmt(deltaChange);
+    const deltaColor = deltaChange > 0 ? grn : (deltaChange < 0 ? red : dim);
+    const deltaStyle = `font:700 22px/1 ${disp};color:${deltaColor};display:inline-block` + ((isToday && deltaChange < 0) ? ';animation:glitch .8s steps(3) infinite' : '');
+    const streakAtRisk = isToday && !S.positive && this.state.posStreakPrev > 0;
+    const streakTag = streakAtRisk ? 'AT RISK' : 'DAY STREAK';
+    const streakTagStyle = `font:600 9px/1 ${mono};letter-spacing:.16em;color:${streakAtRisk ? '#ffb13d' : dim}`;
+
+    // ----- ledger strings -----
+    const lgHabitPts = `+${S.hPts}`;
+    const lgTaskPts = gateOpen ? sfmt(S.taskEarned) : 'LOCKED';
+    const lgTaskPtsStyle = gateOpen ? `font:700 13px/1 ${disp};color:${cy}` : `font:700 9px/1 ${mono};letter-spacing:.12em;color:#54617a`;
+    const bonusActive = gateOpen && S.bonus > 0;
+    const lgBonusPts = bonusActive ? '+25' : (gateOpen ? '\u2014' : (S.allTasks ? 'LOCKED' : '\u2014'));
+    const lgBonusStyle = bonusActive ? `font:700 13px/1 ${disp};color:${cy}` : `font:700 11px/1 ${mono};letter-spacing:.1em;color:#54617a`;
+
+    // ----- nav -----
+    const tabs = [
+      { key: 'home', label: 'HOME', icon: '\u25c7' },
+      { key: 'write', label: 'WRITE', icon: '\u270e' },
+      { key: 'track', label: 'TRACK', icon: '\u25c8' },
+      { key: 'health', label: 'HEALTH', icon: '\u271a' },
+      { key: 'ai', label: 'AI', icon: '\u2726' },
+      { key: 'account', label: 'ACCOUNT', icon: '\u2b21' },
+    ];
+    const active = this.state.activeTab;
+    const nav = tabs.map((t) => {
+      const on = t.key === active;
+      return {
+        label: t.label, icon: t.icon,
+        onClick: () => this.setState({ activeTab: t.key }),
+        itemStyle: `display:flex;align-items:center;gap:8px;padding:13px 20px;background:${on ? 'rgba(95,208,255,.1)' : 'transparent'};border:0;border-bottom:2px solid ${on ? cy : 'transparent'};color:${on ? cy : dim};font:700 12px/1 ${mono};letter-spacing:.16em;cursor:pointer`,
+        iconStyle: `font:700 14px/1 ${disp};color:${on ? cy : dim}`,
+      };
+    });
+
+    // ----- top connection dots -----
+    const findSrc = (k) => this.state.sources.find(s => s.key === k) || { connected: false, syncing: false };
+    const connDot = (s) => { const c = !s.connected ? '#54617a' : (s.syncing ? '#ffb13d' : grn); return `width:7px;height:7px;border-radius:50%;background:${c};box-shadow:0 0 8px ${c}` + (s.syncing ? ';animation:blink 1.6s infinite' : ''); };
+    const topConns = ['G-CAL', 'MFP', 'CANVAS'].map(k => { const s = findSrc(k); return { label: k + (s.syncing ? ' \u00b7 SYNC' : ''), dotStyle: connDot(s) }; });
+
+    // ----- calendar cells -----
+    const calY = this.state.calY, calM = this.state.calM;
+    const daysInMonth = new Date(calY, calM + 1, 0).getDate();
+    const firstDow = new Date(calY, calM, 1).getDay();
+    const calCells = [];
+    for (let k = 0; k < firstDow; k++) calCells.push({ d: '', onClick: () => {}, style: 'visibility:hidden;height:32px' });
+    for (let d = 1; d <= daysInMonth; d++) {
+      const on = (calY === selY && calM === selM && d === selD);
+      const isTd = (calY === todayY && calM === todayM && d === todayD);
+      calCells.push({
+        d: d,
+        onClick: () => this.setState({ selY: calY, selM: calM, selD: d, calOpen: false }),
+        style: `height:32px;display:flex;align-items:center;justify-content:center;font:600 12px/1 ${mono};cursor:pointer;` + (on
+          ? `background:${cy};border:1px solid ${cy};color:#04050a`
+          : isTd
+            ? `background:rgba(95,208,255,.05);border:1px solid ${vi};color:${txt}`
+            : `background:rgba(95,208,255,.05);border:1px solid rgba(95,175,255,.14);color:${txt}`),
+      });
+    }
+    const calLabel = `${monthNames[calM]} ${calY}`;
+    const navBtn = `width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:rgba(95,208,255,.06);border:1px solid rgba(95,175,255,.2);color:${cy};font:700 12px/1 ${mono};cursor:pointer`;
+
+    // ----- schedule -----
+    const tagColorFor = (t) => ({ 'SHIP V1': cy, 'HEALTH': grn, 'CONSIST.': vi, 'GOAL': vi }[t] || cy);
+    const DAY0 = 6 * 60, DAY1 = 24 * 60, HH = 46, GUT = 54;
+    const totalH = (DAY1 - DAY0) / 60 * HH;
+    const min2lbl = (m) => { let h = Math.floor(m / 60), mm = m % 60; const ap = (h >= 12 && h < 24) ? 'PM' : 'AM'; let hh = h % 12; if (hh === 0) hh = 12; return hh + ':' + (mm < 10 ? '0' + mm : mm) + ' ' + ap; };
+    const hourRows = [];
+    for (let h = 6; h <= 24; h++) {
+      let ap = (h >= 12 && h < 24) ? 'PM' : 'AM'; let hh = h % 12; if (hh === 0) hh = 12;
+      hourRows.push({
+        label: hh + ' ' + ap,
+        lineStyle: `position:absolute;left:0;right:0;top:${(h - 6) * HH}px;border-top:1px solid rgba(95,175,255,.08)`,
+        labelStyle: `position:absolute;left:0;top:${(h - 6) * HH - 6}px;width:${GUT - 8}px;text-align:right;font:600 9px/1 ${mono};letter-spacing:.04em;color:#3a4658`,
+      });
+    }
+    const evtRows = this.state.schedule.map((it, i) => {
+      const tc = tagColorFor(it.tag);
+      const top = Math.max(0, (it.start - DAY0) / 60 * HH);
+      const hgt = Math.max(26, (it.end - it.start) / 60 * HH - 2);
+      return {
+        title: it.title, range: `${min2lbl(it.start)} \u2013 ${min2lbl(it.end)}`,
+        onToggle: () => this.evtToggle(i), onDelete: () => this.evtDelete(i), onTitle: (e) => this.evtTitle(i, e.target.value),
+        blockStyle: `position:absolute;left:${GUT + 4}px;right:6px;top:${top}px;height:${hgt}px;background:${tc}22;border-left:3px solid ${tc};border-radius:3px;padding:5px 8px;overflow:hidden;display:flex;flex-direction:column;gap:2px${it.done ? ';opacity:.5' : ''}`,
+        rangeStyle: `font:600 9px/1 ${mono};letter-spacing:.03em;color:${tc}`,
+        titleStyle: `width:100%;background:transparent;border:0;color:${it.done ? '#8c98ab' : txt};font:600 12px/1.15 ${disp};outline:none;padding:0;text-decoration:${it.done ? 'line-through' : 'none'}`,
+        dotStyle: `width:8px;height:8px;flex:none;border-radius:50%;border:1px solid ${it.done ? tc : dim};background:${it.done ? tc : 'transparent'};cursor:pointer;padding:0`,
+        delStyle: `background:none;border:0;color:#54617a;font:700 11px/1 ${mono};cursor:pointer;padding:0`,
+      };
+    });
+
+    // ----- WRITE -----
+    const moodColors = { FOCUSED: vi, CALM: cy, TIRED: '#ffb13d', PROUD: grn, CURIOUS: mag, LOGGED: dim };
+    const moodChipStyle = (mo) => { const c = moodColors[mo] || dim; const on = this.state.wMood === mo; return `font:600 9px/1 ${mono};letter-spacing:.1em;padding:6px 9px;cursor:pointer;border:1px solid ${on ? c : 'rgba(95,175,255,.18)'};background:${on ? c + '22' : 'transparent'};color:${on ? c : dim}`; };
+    const moodChips = ['FOCUSED', 'CALM', 'TIRED', 'PROUD', 'CURIOUS'].map(mo => ({ label: mo, onClick: () => this.setState({ wMood: mo }), style: moodChipStyle(mo) }));
+    const moodTag = (mo) => `font:600 8px/1 ${mono};letter-spacing:.12em;color:${moodColors[mo] || dim};border:1px solid ${(moodColors[mo] || dim)}55;padding:3px 6px`;
+    const dayList = this.state.journal[selKey] || [];
+    const dayEntries = dayList.slice().reverse().map(e => ({ time: e.time, title: e.title, text: e.text, mood: e.mood, moodStyle: moodTag(e.mood) }));
+    const dayN = dayList.length;
+    const histKeys = Object.keys(this.state.journal).sort().reverse();
+    const journalHistory = [];
+    histKeys.forEach(k => {
+      const parts = k.split('-').map(Number);
+      const yy = parts[0], mm = parts[1], dd = parts[2];
+      const lbl = `${monthNames[mm - 1].slice(0, 3)} ${dd}`;
+      this.state.journal[k].slice().reverse().forEach(e => {
+        journalHistory.push({ dateLabel: lbl, title: e.title, text: e.text, mood: e.mood, moodStyle: moodTag(e.mood), onClick: () => this.setState({ selY: yy, selM: mm - 1, selD: dd }) });
+      });
+    });
+    const wWordCount = (this.state.wText || '').trim() ? (this.state.wText || '').trim().split(/\s+/).length : 0;
+    const writeBadge = isToday ? 'TODAY' : (selObj > new Date(todayY, todayM, todayD) ? 'FUTURE' : 'VIEWING PAST');
+    const writeBadgeColor = isToday ? grn : '#ffb13d';
+    const writeBadgeStyle = `font:600 10px/1 ${mono};letter-spacing:.18em;color:${writeBadgeColor};border:1px solid ${writeBadgeColor}55;padding:5px 9px`;
+
+    // ----- HEALTH -----
+    const todayObj = new Date(todayY, todayM, todayD);
+    const isFuture = selObj > todayObj;
+    const todayH = { cal: 1840, protein: 96, steps: 7420, sleep: 82, carbs: 198, fat: 52, fiber: 21 };
+    const H = isFuture ? null : (isToday ? todayH : this.healthFor(selY, selM, selD));
+    const bar = (pct) => `width:${Math.max(0, Math.min(100, pct))}%;height:100%;background:linear-gradient(90deg,${vi},${cy})`;
+    let healthMetrics = [], macros = [], weekBars = [];
+    if (H) {
+      healthMetrics = [
+        { label: 'CALORIES', val: H.cal.toLocaleString(), target: ' /2200', barStyle: bar(H.cal / 2200 * 100) },
+        { label: 'PROTEIN', val: String(H.protein), target: ' /140g', barStyle: bar(H.protein / 140 * 100) },
+        { label: 'STEPS', val: H.steps.toLocaleString(), target: ' /10k', barStyle: bar(H.steps / 10000 * 100) },
+        { label: 'SLEEP SCORE', val: String(H.sleep), target: ' /100', barStyle: bar(H.sleep) },
+      ];
+      macros = [
+        { label: 'CARBS', val: String(H.carbs), barStyle: bar(H.carbs / 300 * 100) },
+        { label: 'PROTEIN', val: String(H.protein), barStyle: bar(H.protein / 140 * 100) },
+        { label: 'FAT', val: String(H.fat), barStyle: bar(H.fat / 90 * 100) },
+        { label: 'FIBER', val: String(H.fiber), barStyle: bar(H.fiber / 28 * 100) },
+      ];
+      const wd = selObj.getDay();
+      const monOffset = (wd + 6) % 7;
+      const dnm = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+      for (let i = 0; i < 7; i++) {
+        const dc = new Date(selY, selM, selD - monOffset + i);
+        const fut = dc > todayObj;
+        const isTd = dc.getTime() === todayObj.getTime();
+        const isSel = dc.getFullYear() === selY && dc.getMonth() === selM && dc.getDate() === selD;
+        const st = fut ? 0 : (isTd ? todayH.steps : this.healthFor(dc.getFullYear(), dc.getMonth(), dc.getDate()).steps);
+        const col = isSel ? mag : cy;
+        weekBars.push({
+          label: dnm[i],
+          barStyle: `width:100%;height:${Math.max(4, Math.min(100, st / 12000 * 100))}%;background:linear-gradient(180deg,${col},${col === mag ? 'rgba(255,102,224,.2)' : 'rgba(95,208,255,.2)'})` + (fut ? ';opacity:.25' : ''),
+          labelStyle: `font:600 9px/1 ${mono};color:${isSel ? mag : dim}`,
+        });
+      }
+    }
+    const healthHasData = !!H;
+    const healthNoData = !H;
+    const healthBadge = isToday ? 'TODAY' : (isFuture ? 'FUTURE' : 'HISTORY');
+    const healthBadgeColor = isToday ? grn : (isFuture ? '#54617a' : '#ffb13d');
+    const healthBadgeStyle = `font:600 10px/1 ${mono};letter-spacing:.18em;color:${healthBadgeColor};border:1px solid ${healthBadgeColor}55;padding:5px 9px`;
+    const mfp = findSrc('MFP');
+    const healthConn = mfp.connected ? '\u25cf MFP CONNECTED' : '\u25cb MFP OFFLINE';
+    const healthConnStyle = `font:600 10px/1 ${mono};color:${mfp.connected ? grn : '#54617a'}`;
+    const healthSync = isToday ? 'SYNCED 14:02' : `LOGGED ${selWeekday.slice(0, 3)} ${selD}`;
+    const healthEmptyMsg = isFuture ? 'This date is in the future \u2014 nothing logged yet.' : 'No entries for this date.';
+
+    // ----- ACCOUNT -----
+    const curR = RI.r;
+    const ladderRows = this.RANKS.slice().sort((a, b) => a.r - b.r).map(r => {
+      const you = r.r === curR;
+      return {
+        rlabel: `R${r.r}`, name: r.name,
+        meta: you ? `TIER ${RI.tier}` : `${r.start.toLocaleString()} PTS`,
+        rowStyle: `display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1px solid rgba(95,175,255,.07)` + (you ? `;background:rgba(95,208,255,.08);border-left:2px solid ${cy}` : ''),
+        numStyle: `font:700 12px/1 ${mono};color:${you ? cy : dim};width:34px`,
+        nameStyle: `flex:1;font:600 14px/1 ${disp};letter-spacing:.08em;color:${you ? txt : '#8c98ab'}`,
+        metaStyle: `font:600 11px/1 ${mono};color:${you ? cy : dim}`,
+        badge: you ? 'YOU' : '',
+        badgeStyle: you ? `font:600 8px/1 ${mono};letter-spacing:.14em;color:${cy};border:1px solid rgba(95,208,255,.4);padding:3px 6px` : 'display:none',
+      };
+    });
+    const habitMgrRows = this.state.habits.map((h, i) => ({
+      name: h.name,
+      onName: (e) => this.itemRename('habits', i, e.target.value),
+      onRemove: () => this.itemDelete('habits', i),
+    }));
+    const habitLen = this.state.habits.length;
+    const connCount = this.state.sources.filter(s => s.connected).length;
+
+    // ----- link modal rows -----
+    const sourceRows = this.state.sources.map((s, i) => {
+      const sc = s.connected ? (s.syncing ? '#ffb13d' : grn) : '#54617a';
+      const status = s.connected ? (s.syncing ? 'SYNCING' : 'CONNECTED') : 'NOT LINKED';
+      return {
+        name: s.name,
+        icon: s.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase(),
+        iconStyle: `width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid ${sc}66;color:${sc};font:700 12px/1 ${disp};background:${sc}14`,
+        status, statusStyle: `font:600 9px/1 ${mono};letter-spacing:.12em;color:${sc};margin-top:4px`,
+        btnLabel: s.connected ? 'DISCONNECT' : 'CONNECT',
+        btnStyle: s.connected
+          ? `flex:none;background:none;border:1px solid rgba(255,122,122,.35);color:${red};font:700 9px/1 ${mono};letter-spacing:.12em;padding:9px 13px;cursor:pointer`
+          : `flex:none;background:rgba(95,208,255,.12);border:1px solid rgba(95,208,255,.4);color:${cy};font:700 9px/1 ${mono};letter-spacing:.12em;padding:9px 13px;cursor:pointer`,
+        onToggle: () => this.sourceToggle(i),
+      };
+    });
+
+    // ----- TRACK heatmap -----
+    const heatCells = [];
+    const end = new Date(todayY, todayM, todayD);
+    const days = [];
+    for (let i = 29; i >= 0; i--) { const dc = new Date(end); dc.setDate(end.getDate() - i); days.push(dc); }
+    const padN = days[0].getDay();
+    for (let k = 0; k < padN; k++) heatCells.push({ filled: false, d: '', pct: '', style: 'height:46px', numStyle: '', pctStyle: '' });
+    let sum = 0;
+    days.forEach(dc => {
+      const isTd = dc.getTime() === end.getTime();
+      const pv = isTd ? this.computeProgress() : this.completionFor(dc.getFullYear(), dc.getMonth(), dc.getDate());
+      sum += pv;
+      let b;
+      if (pv > 90) b = { c: grn, bg: 'rgba(61,240,160,.16)', bd: 'rgba(61,240,160,.5)' };
+      else if (pv >= 50) b = { c: '#ffd23d', bg: 'rgba(255,210,61,.14)', bd: 'rgba(255,210,61,.45)' };
+      else b = { c: '#ff6b6b', bg: 'rgba(255,107,107,.14)', bd: 'rgba(255,107,107,.5)' };
+      heatCells.push({
+        filled: true, d: dc.getDate(), pct: pv + '%',
+        style: `height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:${b.bg};border:1px solid ${b.bd}` + (isTd ? `;box-shadow:0 0 0 1px ${cy},0 0 12px rgba(95,208,255,.4)` : ''),
+        numStyle: `font:700 12px/1 ${disp};color:${b.c}`,
+        pctStyle: `font:600 8px/1 ${mono};color:${b.c};opacity:.8`,
+      });
+    });
+    const heatAvg = Math.round(sum / 30) + '%';
+
+    return {
+      crt: (this.props.crt != null ? this.props.crt : true),
+      // banner / top
+      rankNum: RI.r, rankName: RI.name, rankTier: RI.tier,
+      rankToNext: `${RI.toNext.toLocaleString()} ${RI.nextLabel}`,
+      rankBarStyle: `width:${RI.pct}%;height:100%;background:linear-gradient(90deg,${vi},${cy});box-shadow:0 0 10px rgba(95,208,255,.5);transition:width .35s ease`,
+      dialPts: dispPtsShown.toLocaleString(),
+      streakDays: this.state.posStreakPrev,
+      streakBest: this.state.bestStreak,
+      dayDelta, deltaStyle, streakTag, streakTagStyle,
+      topConns,
+      // dial / progress
+      dial: dialShown,
+      progLabel: isToday ? "DAY'S PROGRESS" : "DAY'S PROGRESS \u00b7 VIEW ONLY",
+      dayBarStyle: `width:${dialShown}%;height:100%;background:linear-gradient(90deg,${vi},${cy});box-shadow:0 0 10px rgba(95,208,255,.5);transition:width .35s ease`,
+      ringStyle: { position: 'absolute', inset: '8px', borderRadius: '50%', background: `conic-gradient(from -90deg, ${vi}, ${cy} ${dialShown * 3.6}deg, rgba(95,175,255,.07) ${dialShown * 3.6}deg)`, filter: 'drop-shadow(0 0 14px rgba(95,208,255,.45))', WebkitMask: 'radial-gradient(circle, transparent 96px, #000 97px)', mask: 'radial-gradient(circle, transparent 96px, #000 97px)' },
+      habitFrac: `${hDoneShown}/${this.state.habits.length}`,
+      taskFrac: `${tDoneShown}/${this.state.tasks.length}`,
+      // habits/tasks
+      habitRows, taskRows,
+      hCount: `${pad(hDoneShown)} / ${pad(this.state.habits.length)}`,
+      tCount: `${pad(tDoneShown)} / ${pad(this.state.tasks.length)}`,
+      gateChipStyle, gateChipDot, gateLabel, gateHint, perTaskLabel,
+      onAddTask: () => this.itemAdd('tasks'),
+      // ledger
+      scoreIsToday: isToday, scoreNotToday: !isToday,
+      onGoToday: () => this.setState({ selY: todayY, selM: todayM, selD: todayD, calY: todayY, calM: todayM }),
+      lgHabits: `${S.hDone} / ${S.hPlanned}`, lgHabitPts,
+      lgTask: `${S.tDone} / ${S.tPlanned}`, lgTaskPts, lgTaskPtsStyle, lgTaskOpacity: gateOpen ? '1' : '.55',
+      lgBonusPts, lgBonusStyle, lgBonusOpacity: bonusActive ? '1' : '.55',
+      lgHasHeld: (!gateOpen && S.held > 0), lgHeld: `+${fmt(S.held)}`,
+      lgNet: sfmt(S.net), lgNetStyle: `font:700 18px/1 ${disp};color:${S.net > 0 ? grn : (S.net < 0 ? red : dim)}`,
+      lgMult: `\u00d7${S.m.toFixed(2)}`, lgStreakLen: String(S.streakLen), lgDir: S.positive ? 'POS' : 'NEG', lgDirColor: S.positive ? grn : red,
+      lgChange: sfmt(S.change),
+      lgChangeStyle: `font:700 20px/1 ${disp};color:${S.change > 0 ? grn : (S.change < 0 ? red : dim)};text-shadow:0 0 14px ${S.change > 0 ? 'rgba(61,240,160,.4)' : (S.change < 0 ? 'rgba(255,122,122,.35)' : 'transparent')}`,
+      lgChangeBg: S.change > 0 ? 'rgba(61,240,160,.07)' : (S.change < 0 ? 'rgba(255,122,122,.06)' : 'rgba(95,175,255,.05)'),
+      lgChangeBorder: S.change > 0 ? 'rgba(61,240,160,.3)' : (S.change < 0 ? 'rgba(255,122,122,.28)' : 'rgba(95,175,255,.18)'),
+      // nav / tabs
+      nav,
+      showHome: active === 'home', showWrite: active === 'write', showTrack: active === 'track',
+      showHealth: active === 'health', showAI: active === 'ai', showAccount: active === 'account',
+      // date / calendar
+      selDay: selD, selMonth: monthNames[selM], selMonthShort: monthNames[selM].slice(0, 3),
+      selWeekday, selWeekdayShort: selWeekday.slice(0, 3), selDayNum,
+      calOpen: this.state.calOpen, calCells, calLabel, calPrevStyle: navBtn, calNextStyle: navBtn,
+      onCalPrevM: () => this.calShift(-1), onCalNextM: () => this.calShift(1), onCalPrevY: () => this.calShift(-12), onCalNextY: () => this.calShift(12),
+      onToggleCal: () => this.toggleCal(), calRef: (el) => { if (el) this._calEl = el; },
+      // schedule
+      hourRows, evtRows, timelineStyle: `position:relative;height:${totalH}px`,
+      fStart: this.state.fStart, fEnd: this.state.fEnd, fTitle: this.state.fTitle,
+      onFStart: (e) => this.setState({ fStart: e.target.value }), onFEnd: (e) => this.setState({ fEnd: e.target.value }), onFTitle: (e) => this.setState({ fTitle: e.target.value }),
+      onEvtAdd: () => this.evtAdd(),
+      // nav buttons
+      onGoAccount: () => this.setState({ activeTab: 'account' }),
+      onGoAI: () => this.setState({ activeTab: 'ai' }),
+      onGoTrack: () => this.setState({ activeTab: 'track' }),
+      // WRITE
+      prompt: 'What\u2019s one thing that went better than expected today?',
+      wTitle: this.state.wTitle, wText: this.state.wText, wWordCount,
+      onWTitle: (e) => this.setState({ wTitle: e.target.value }), onWText: (e) => this.setState({ wText: e.target.value }),
+      moodChips, onSend: () => this.journalAdd(),
+      dayEntries, dayEntryCount: `${dayN} ENTR${dayN === 1 ? 'Y' : 'IES'}`, hasDayEntries: dayN > 0, noDayEntries: dayN === 0,
+      journalHistory: journalHistory.slice(0, 8),
+      writeBadge, writeBadgeStyle,
+      // HEALTH
+      healthHasData, healthNoData, healthMetrics, macros, weekBars,
+      healthBadge, healthBadgeStyle, healthConn, healthConnStyle, healthSync, healthEmptyMsg,
+      // ACCOUNT
+      ladderRows, habitMgrRows, habitCount: `${habitLen} / 5`,
+      habitCanAdd: habitLen < 5, habitAtCap: habitLen >= 5,
+      newHabit: this.state.newHabit,
+      onNewHabit: (e) => this.setState({ newHabit: e.target.value }),
+      onNewHabitKey: (e) => { if (e.key === 'Enter') this.addHabit(); },
+      onAddHabit: () => this.addHabit(),
+      onOpenHome: () => this.setState({ activeTab: 'home' }),
+      connCount,
+      onOpenLink: () => this.setState({ linkOpen: true }),
+      // modal
+      linkOpen: this.state.linkOpen, onCloseLink: () => this.setState({ linkOpen: false }), sourceRows,
+      // TRACK
+      heatCells, heatAvg,
+    };
+  }
+}
+</script>
+</body>
+</html>

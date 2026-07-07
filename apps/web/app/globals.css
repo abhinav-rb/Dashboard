@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens (design_handoff_daily_dashboard/README.md › Design Tokens),
+ * exposed as Tailwind v4 theme variables so they generate utilities
+ * (bg-panel, text-cy, border-line, ...) and are available as raw CSS vars.
+ * Kept in sync with packages/ui/src/tokens.ts.
+ */
+@theme {
+  --color-bg: #04050a;
+  --color-console: #06070c;
+  --color-panel: #0b0f19;
+  --color-line: rgba(95, 175, 255, 0.18);
+  --color-cy: #5fd0ff;
+  --color-vi: #b48cff;
+  --color-mag: #ff66e0;
+  --color-grn: #3df0a0;
+  --color-yellow: #ffd23d;
+  --color-amber: #ffb13d;
+  --color-red: #ff7a7a;
+  --color-text: #cdd8ea;
+  --color-dim: #6f7e95;
+  --color-faint: #54617a;
+  --color-circuit: #e0913f;
+
+  --font-display: "Rajdhani", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ambient scanline sweep from the design handoff (Motion). */
+@keyframes scanmove {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(2200px);
+  }
+}

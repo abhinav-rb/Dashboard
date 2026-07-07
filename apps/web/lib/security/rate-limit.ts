@@ -1,0 +1,143 @@
+/**
+ * Rate limiting for all endpoints (SECURITY.md §3).
+ *
+ * Policy (enforced in middleware.ts, which runs before every route):
+ *   - AUTH routes (/login, /signup, /auth/*, /api/auth/*): max 5 attempts / 15 min / IP.
+ *   - General API + Server Actions (POST): 60 requests / min / IP.
+ *   - Page GETs: 300 requests / min / IP (bot/scrape guard).
+ *
+ * Implementation notes:
+ *   - Fixed-window counter in an in-memory Map. On Vercel Edge, memory is
+ *     per-isolate, so this is BEST-EFFORT in serverless — good for dev and as
+ *     defense-in-depth, NOT sufficient alone at scale. Before public launch,
+ *     swap the store for a durable one (Upstash Redis / Vercel KV) — the
+ *     RateLimitStore interface below is the seam. (Tracked in SECURITY.md §12.)
+ *   - The map is capped (MAX_KEYS) and pruned to prevent memory-exhaustion DoS
+ *     via key flooding (spoofed IPs).
+ *   - Never trust raw `x-forwarded-for` blindly: we take the FIRST hop only on
+ *     platforms that overwrite it (Vercel does); locally it falls back to a
+ *     stable "local" key.
+ */
+
+export interface RateLimitRule {
+  /** Max requests allowed within the window. */
+  limit: number;
+  /** Window length in milliseconds. */
+  windowMs: number;
+}
+
+export const RULES = {
+  /** User requirement: max 5 attempts on all authentication routes. */
+  auth: { limit: 5, windowMs: 15 * 60_000 } satisfies RateLimitRule,
+  /** Mutating/API traffic. */
+  api: { limit: 60, windowMs: 60_000 } satisfies RateLimitRule,
+  /** Plain page loads. */
+  pages: { limit: 300, windowMs: 60_000 } satisfies RateLimitRule,
+} as const;
+
+interface WindowEntry {
+  count: number;
+  resetAt: number;
+}
+
+export interface RateLimitResult {
+  limited: boolean;
+  remaining: number;
+  /** Epoch ms when the current window resets. */
+  resetAt: number;
+}
+
+/** Seam for swapping in a durable store (Upstash/KV) before launch. */
+export interface RateLimitStore {
+  hit(key: string, rule: RateLimitRule, now: number): RateLimitResult;
+}
+
+const MAX_KEYS = 10_000;
+
+class MemoryStore implements RateLimitStore {
+  private windows = new Map<string, WindowEntry>();
+
+  hit(key: string, rule: RateLimitRule, now: number): RateLimitResult {
+    const existing = this.windows.get(key);
+
+    if (!existing || existing.resetAt <= now) {
+      // New window. Prune expired entries when the map grows too large so an
+      // attacker rotating keys can't exhaust memory.
+      if (this.windows.size >= MAX_KEYS) {
+        for (const [k, v] of this.windows) {
+          if (v.resetAt <= now) this.windows.delete(k);
+        }
+        // Still full of *live* windows? Drop oldest-resetting entries (fail-open
+        // for the evicted keys is acceptable; the alternative is an OOM crash).
+        if (this.windows.size >= MAX_KEYS) {
+          const oldest = [...this.windows.entries()]
+            .sort((a, b) => a[1].resetAt - b[1].resetAt)
+            .slice(0, Math.floor(MAX_KEYS / 10));
+          for (const [k] of oldest) this.windows.delete(k);
+        }
+      }
+      const entry: WindowEntry = { count: 1, resetAt: now + rule.windowMs };
+      this.windows.set(key, entry);
+      return { limited: false, remaining: rule.limit - 1, resetAt: entry.resetAt };
+    }
+
+    existing.count += 1;
+    const limited = existing.count > rule.limit;
+    return {
+      limited,
+      remaining: Math.max(0, rule.limit - existing.count),
+      resetAt: existing.resetAt,
+    };
+  }
+}
+
+const store: RateLimitStore = new MemoryStore();
+
+/**
+ * Extract a stable client key. On Vercel/most proxies `x-forwarded-for`'s first
+ * entry is the client IP (the platform overwrites the header at the edge, so a
+ * client cannot spoof it there). `x-real-ip` is the fallback. Locally, neither
+ * exists → single "local" bucket, which is fine for development.
+ */
+export function clientKey(headers: Headers): string {
+  const xff = headers.get("x-forwarded-for");
+  if (xff) {
+    const first = xff.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const real = headers.get("x-real-ip");
+  if (real) return real.trim();
+  return "local";
+}
+
+/** Which rule class a path belongs to. Auth paths MUST stay in this list —
+ *  any new authentication route added later must match one of these prefixes
+ *  (or be added here) to inherit the 5-attempt limit. */
+export function ruleForPath(pathname: string, method: string): keyof typeof RULES {
+  const p = pathname.toLowerCase();
+  if (
+    p === "/login" ||
+    p === "/signup" ||
+    p.startsWith("/auth/") ||
+    p.startsWith("/api/auth/") ||
+    p.startsWith("/login/") ||
+    p.startsWith("/signup/")
+  ) {
+    return "auth";
+  }
+  if (p.startsWith("/api/") || method !== "GET") return "api";
+  return "pages";
+}
+
+export function checkRateLimit(
+  pathname: string,
+  method: string,
+  headers: Headers,
+  now: number = Date.now(),
+): RateLimitResult & { rule: keyof typeof RULES } {
+  const ruleName = ruleForPath(pathname, method);
+  const rule = RULES[ruleName];
+  // Key by rule class + client so auth attempts and page loads don't share a bucket.
+  const key = `${ruleName}:${clientKey(headers)}`;
+  return { ...store.hit(key, rule, now), rule: ruleName };
+}
