@@ -157,6 +157,66 @@ supply-chain) were **cut short by usage limits and must be re-run** (§11). Find
 
 ---
 
+## 9b. Round-2 audit findings (2026-07-07) — hand-triaged, NOT independently verified
+
+The remaining 5 lenses (secrets, SQL/RLS, middleware, validation/SSRF, supply-chain)
+completed the find phase, but the adversarial refuters hit the usage limit — so these
+are triaged by hand, not machine-verified. **All are pre-beta / dormant** (no live
+backend; the SSRF guard and validation schemas aren't wired to any route yet), so the
+risk is latent — **fix before wiring the relevant feature / before launch.**
+
+**Database / RLS** (`migrations/`)
+- **HIGH — cross-tenant foreign keys.** A user can set `tasks.goal_id` /
+  `schedule_items.goal_id` to *another user's* goal, or `habit_completions.habit_id`
+  to another user's habit — RLS checks the child row's `user_id`, not the parent's
+  owner. Fix: a `BEFORE INSERT/UPDATE` trigger (or policy) asserting the referenced
+  parent's `user_id = auth.uid()`. (Mitigated: attacker must know the target UUID.)
+- **MED — `enforce_habit_cap` TOCTOU.** Count-then-insert races let concurrent inserts
+  exceed 5 active habits. Fix: advisory lock, or a capped unique index on position.
+- **MED — `handle_new_user` stores unsanitized `raw_user_meta_data->>'name'`** as
+  `display_name` (attacker-influenced via OAuth profile). Safe *only* because React
+  escapes on render — never render it as raw HTML.
+- **LOW — `goals.appraisal_points` is client-writable.** Once appraisal crediting
+  exists (P7) it's a points-inflation channel. Fix: column-scope the grant server-only,
+  like `profiles.lifetime_points`.
+
+**Rate limiting / middleware**
+- **HIGH — IP key uses the FIRST `x-forwarded-for` hop**, which is client-appended on
+  Vercel → an attacker rotates the header to get a fresh bucket per request and bypass
+  the 5-attempt auth limit entirely. Fix: use the platform-trusted client IP
+  (Vercel sets `x-real-ip`; or take the *rightmost* XFF hop), never the leftmost.
+- **MED — in-memory store fail-OPEN eviction** under key flooding (can reset counters);
+  folds into the "move to Upstash/KV" item.
+- **MED — if `updateSession()` throws, middleware crashes** without the security
+  response. Wrap in try/catch and fail closed.
+- **Minor UX bug (noted): `GET /login` currently gets the strict auth rule (5/15 min)**,
+  so viewing the login page 6× locks it out. Fix in `ruleForPath`: the auth rule should
+  apply to *submissions* (non-GET) only; GET auth pages → `pages` rule.
+
+**Validation / SSRF** (`validate.ts` — guard not yet wired to any fetch)
+- **HIGH — `assertSafeBaseUrl` bypasses:** IPv4-mapped IPv6 `[::ffff:127.0.0.1]`,
+  decimal/octal/hex IPs (`https://2130706433`), trailing-dot FQDN
+  (`metadata.google.internal.`), and `0.0.0.0` all pass. Fix: normalize the host and
+  block by *resolved* IP class; reject non-DNS numeric hosts.
+- **HIGH — DNS-rebinding is a comment only.** The P7 server proxy MUST re-check the
+  resolved IP at fetch time and disable redirects (or re-validate each hop).
+- **MED — `sanitizeText` misses bidi-override (U+202E) / zero-width / format chars** →
+  spoofing/homograph payloads persist. Add them to the strip set.
+- **LOW — `readJsonBody` has no JSON nesting-depth cap** before parse. **LOW** — the
+  `fd`/`fe80` IPv6 prefix checks are textual, incomplete, and cause false positives.
+
+**Supply chain**
+- **LOW — vitest major mismatch** (v4 in `apps/web`, v3 in `packages/engine`) — align.
+- **INFO — the 2 moderate `npm audit` postcss findings are not reachable** (Next's
+  internal copy; the build uses a patched postcss).
+
+**Secrets / privacy**
+- **MED — `IMG_7824.HEIC` (personal photo, possible GPS/EXIF PII) remains in git
+  history** (commit `fb8a0fb`) though removed from the tree. Purging needs a history
+  rewrite (BFG / `git filter-repo`) + force-push — **owner's call** (disruptive).
+
+---
+
 ## 10. What will likely cause vulnerabilities later (watch these)
 
 - **The AI agent** doing actions on the user's behalf — prompt injection could make
@@ -176,9 +236,10 @@ supply-chain) were **cut short by usage limits and must be re-run** (§11). Find
 
 ## 11. Pre-launch security checklist (must-do before public beta)
 
-- [ ] Re-run the **full audit** — the 5 lenses that didn't finish: secrets, SQL/RLS,
-      middleware/headers, validation/SSRF (esp. IP-encoding & IPv4-mapped-IPv6 SSRF
-      bypasses), supply-chain.
+- [ ] **Fix the §9b round-2 findings** (all 5 lenses ran 2026-07-07): cross-tenant
+      FK triggers, XFF IP-keying, SSRF host-normalization + runtime IP re-check,
+      `sanitizeText` bidi/zero-width, habit-cap race, `ruleForPath` GET fix.
+- [ ] Re-verify §9b with adversarial refuters (they hit the usage limit this round).
 - [ ] Apply migrations to a real Supabase project and **write a second-user RLS
       isolation test** that proves cross-tenant read/write fails.
 - [ ] Swap the rate-limit store to Upstash/Vercel KV.

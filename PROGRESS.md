@@ -13,7 +13,8 @@
 | Repo + GitHub | ✅ private `abhinav-rb/Dashboard`; only the initial docs commit is pushed |
 | P0 — Monorepo scaffold | ✅ done, typecheck + build + dev-server verified |
 | **P1 — Engine + golden tests** | ✅ **done, 32 tests passing** — independently verified vs spec; 1 minor label bug found & fixed |
-| **P2 — Auth + schema + RLS** | 🟡 in progress — full schema migration + Supabase client wiring done (typecheck/build green); auth UI + live backend pending |
+| **P2 — Auth + schema + RLS** | 🟡 in progress — schema + client wiring + **auth UI (login/signup/callback + server actions)** done (build green); needs a live backend to exercise + route protection |
+| **Security** | ✅ pass 1 (rate limit, validation, CSP, DB grants) + **full audit run** (both rounds) — findings in [SECURITY.md](SECURITY.md) §9/§9b; round-2 fixes are the next hardening batch |
 | P3–P9 | ⬜ not started (see BUILD_PLAN §9) |
 
 **Everything is local. Nothing beyond the first commit is pushed** — per the user's "keep it local until the security pass."
@@ -71,7 +72,9 @@ Mid-session the user described (a) desktop as a **first-class V1** deliverable a
 ### P2 (in progress) — auth foundation
 - `supabase/migrations/0002_core_schema.sql` — **full schema**: goals, habits (+ 5-active-cap trigger), habit_completions, tasks, schedule_items, health_metrics, journal_entries, daily_records, points_ledger, connected_sources, ai_credentials, assistant_interactions. RLS owner-only everywhere; `daily_records`/`points_ledger` are **client-read-only** (server-authoritative writes only); the two secret tables (connected_sources, ai_credentials) expose no INSERT/UPDATE to clients. **Not yet applied** (needs Docker or a cloud project).
 - `apps/web/lib/supabase/{client,server,middleware}.ts` + `apps/web/middleware.ts` — standard @supabase/ssr wiring (browser client, cookie-based server client, session-refresh middleware that **no-ops without env** so the app still renders locally). Typecheck + build green (middleware 90.9 kB). Benign build warning: `@supabase/supabase-js` `process.version` in the Edge Runtime (upstream, not executed).
-- SDKs added to `apps/web`: `@supabase/supabase-js`, `@supabase/ssr`.
+- SDKs added to `apps/web`: `@supabase/supabase-js`, `@supabase/ssr`, `zod`, `server-only`.
+- **Auth slice (new):** `lib/auth/schema.ts` (email/password zod + `safeNext` open-redirect guard), `lib/auth/actions.ts` (signIn/signUp/Google/signOut server actions — generic errors, no user enumeration), `app/auth/callback/route.ts` (code exchange, validated redirect), `app/login/` + `app/signup/` pages (HUD-themed). **Not yet wired to a live backend; no route protection yet** (deferred to avoid editing audited middleware mid-audit — do it next).
+- **Security infra (new):** `lib/security/{rate-limit,validate,csp}.ts`, security headers in `next.config.ts`, nonce CSP in `middleware.ts`, DB migration `0003`. See SECURITY.md.
 
 ---
 
@@ -122,8 +125,9 @@ npm run dev --workspace web       # dev server on :3000
 ## 6. Next steps (in order)
 1. ~~Re-run the independent engine-vs-spec verification~~ ✅ done — bug fixed, **32 tests green**.
 2. **Pick the P2 backend:** local Supabase stack (**needs Docker**) or a cloud Supabase project. Auth/RLS can't be *exercised* until one exists. Then `supabase db reset` to apply `0001`+`0002`, and `supabase gen types` for DB types.
-3. **Finish P2:** auth UI (login/signup + Google button + `/auth/callback`), sign-in/out server actions, route-protect in middleware, a second-user RLS isolation test.
-4. Then **P3** (HOME live + Action Layer) → **P4** (persistence + nightly rollover) → P5+ per [BUILD_PLAN.md](BUILD_PLAN.md) §9.
+3. **Finish P2:** ~~auth UI + server actions~~ ✅ done. Remaining: route protection in middleware (redirect unauth'd → /login), a second-user RLS isolation test, DB type generation (`supabase gen types`).
+4. **Apply the SECURITY.md §9b hardening batch** (cross-tenant FK triggers, XFF keying, SSRF host-normalization, `ruleForPath` GET fix, etc.) — self-contained edits to the security/migration files.
+5. Then **P3** (HOME live + Action Layer) → **P4** (persistence + nightly rollover) → P5+ per [BUILD_PLAN.md](BUILD_PLAN.md) §9.
 
 ---
 
