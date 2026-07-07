@@ -125,7 +125,7 @@ npm run dev --workspace web       # dev server on :3000
 ## 6. Next steps (in order)
 1. ~~Re-run the independent engine-vs-spec verification~~ ✅ done — bug fixed, **32 tests green**.
 2. **Pick the P2 backend:** local Supabase stack (**needs Docker**) or a cloud Supabase project. Auth/RLS can't be *exercised* until one exists. Then `supabase db reset` to apply `0001`+`0002`, and `supabase gen types` for DB types.
-3. **Finish P2:** ~~auth UI + server actions + route protection + sign-out~~ ✅ done. Remaining **needs a live backend**: apply migrations (`supabase db reset`), a second-user RLS isolation test, DB type generation (`supabase gen types`). Provide a Supabase URL + anon + service-role key (cloud project) or install Docker for the local stack.
+3. **Finish P2:** ~~auth UI + server actions + route protection + sign-out~~ ✅ done. Remaining **needs a live backend (cloud chosen)** — follow **[supabase/SETUP.md](supabase/SETUP.md)**: create a Supabase project, fill `apps/web/.env.local`, apply the 3 migrations, then verify with `node --env-file=apps/web/.env.local scripts/rls-isolation.mjs` and `supabase gen types`.
 4. **Apply the SECURITY.md §9b hardening batch** (cross-tenant FK triggers, XFF keying, SSRF host-normalization, `ruleForPath` GET fix, etc.) — self-contained edits to the security/migration files.
 5. Then **P3** (HOME live + Action Layer) → **P4** (persistence + nightly rollover) → P5+ per [BUILD_PLAN.md](BUILD_PLAN.md) §9.
 
