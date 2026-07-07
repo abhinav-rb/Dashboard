@@ -38,7 +38,27 @@ export async function updateSession(request: NextRequest, requestHeaders?: Heade
 
   // Do not run logic between creating the client and getUser() (Supabase SSR
   // guidance) — this call is what refreshes the session token.
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Route protection (P2): unauthenticated users may only reach auth routes;
+  // authenticated users are bounced away from login/signup.
+  const path = request.nextUrl.pathname;
+  const isAuthRoute = path === "/login" || path === "/signup" || path.startsWith("/auth");
+  if (!user && !isAuthRoute) return redirectPreservingCookies(request, response, "/login");
+  if (user && (path === "/login" || path === "/signup")) {
+    return redirectPreservingCookies(request, response, "/");
+  }
 
   return response;
+}
+
+/** Redirect while carrying over any session cookies set during the refresh above. */
+function redirectPreservingCookies(request: NextRequest, from: NextResponse, pathname: string) {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  const redirectRes = NextResponse.redirect(url);
+  for (const c of from.cookies.getAll()) redirectRes.cookies.set(c);
+  return redirectRes;
 }
