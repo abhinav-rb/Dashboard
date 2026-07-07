@@ -1,0 +1,16 @@
+# Supabase local config (reference only — not applied in P0).
+# Full local stack requires Docker + `supabase start`; the schema below is
+# authored as migration files now and applied/hardened in P2 and the P9 audit.
+
+project_id = "daily-dashboard"
+
+[db]
+major_version = 15
+
+[auth]
+# Email + Google OAuth (BUILD_PLAN.md §0). Providers configured in P2.
+enable_signup = true
+
+[auth.external.google]
+enabled = true
+# client_id / secret injected from env at setup time — never committed.
