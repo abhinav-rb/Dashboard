@@ -13,7 +13,7 @@
 | Repo + GitHub | ✅ private `abhinav-rb/Dashboard`; only the initial docs commit is pushed |
 | P0 — Monorepo scaffold | ✅ done, typecheck + build + dev-server verified |
 | **P1 — Engine + golden tests** | ✅ **done, 32 tests passing** — independently verified vs spec; 1 minor label bug found & fixed |
-| **P2 — Auth + schema + RLS** | 🟡 in progress — schema + client wiring + **auth UI (login/signup/callback + server actions)** done (build green); needs a live backend to exercise + route protection |
+| **P2 — Auth + schema + RLS** | 🟡 code-complete — schema + client wiring + auth UI + server actions + **route protection + sign-out** done (61 tests, build green). Only remaining: wire a live Supabase backend (Docker/cloud) to apply migrations, run the RLS isolation test, and gen DB types |
 | **Security** | ✅ pass 1 (rate limit, validation, CSP, DB grants) + **full audit run** (both rounds) — findings in [SECURITY.md](SECURITY.md) §9/§9b; round-2 fixes are the next hardening batch |
 | P3–P9 | ⬜ not started (see BUILD_PLAN §9) |
 
@@ -125,7 +125,7 @@ npm run dev --workspace web       # dev server on :3000
 ## 6. Next steps (in order)
 1. ~~Re-run the independent engine-vs-spec verification~~ ✅ done — bug fixed, **32 tests green**.
 2. **Pick the P2 backend:** local Supabase stack (**needs Docker**) or a cloud Supabase project. Auth/RLS can't be *exercised* until one exists. Then `supabase db reset` to apply `0001`+`0002`, and `supabase gen types` for DB types.
-3. **Finish P2:** ~~auth UI + server actions~~ ✅ done. Remaining: route protection in middleware (redirect unauth'd → /login), a second-user RLS isolation test, DB type generation (`supabase gen types`).
+3. **Finish P2:** ~~auth UI + server actions + route protection + sign-out~~ ✅ done. Remaining **needs a live backend**: apply migrations (`supabase db reset`), a second-user RLS isolation test, DB type generation (`supabase gen types`). Provide a Supabase URL + anon + service-role key (cloud project) or install Docker for the local stack.
 4. **Apply the SECURITY.md §9b hardening batch** (cross-tenant FK triggers, XFF keying, SSRF host-normalization, `ruleForPath` GET fix, etc.) — self-contained edits to the security/migration files.
 5. Then **P3** (HOME live + Action Layer) → **P4** (persistence + nightly rollover) → P5+ per [BUILD_PLAN.md](BUILD_PLAN.md) §9.
 

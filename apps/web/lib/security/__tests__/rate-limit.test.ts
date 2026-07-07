@@ -3,11 +3,16 @@ import { checkRateLimit, ruleForPath, clientKey, RULES } from "../rate-limit";
 
 const headers = (ip: string) => new Headers({ "x-forwarded-for": ip });
 
-describe("ruleForPath — auth routes always get the strict rule", () => {
-  it("classifies every auth-shaped path as 'auth'", () => {
-    for (const p of ["/login", "/signup", "/auth/callback", "/api/auth/signin", "/LOGIN"]) {
+describe("ruleForPath — auth SUBMISSIONS get the strict rule", () => {
+  it("classifies POST to auth routes as 'auth'", () => {
+    for (const p of ["/login", "/signup", "/api/auth/signin", "/LOGIN"]) {
       expect(ruleForPath(p, "POST")).toBe("auth");
     }
+  });
+  it("does NOT strict-limit GET auth pages (viewing /login must not lock out)", () => {
+    expect(ruleForPath("/login", "GET")).toBe("pages");
+    expect(ruleForPath("/signup", "GET")).toBe("pages");
+    expect(ruleForPath("/auth/callback", "GET")).toBe("pages");
   });
   it("classifies API and mutations as 'api', plain GET pages as 'pages'", () => {
     expect(ruleForPath("/api/tasks", "GET")).toBe("api");

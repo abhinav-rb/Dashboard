@@ -115,16 +115,16 @@ export function clientKey(headers: Headers): string {
  *  (or be added here) to inherit the 5-attempt limit. */
 export function ruleForPath(pathname: string, method: string): keyof typeof RULES {
   const p = pathname.toLowerCase();
-  if (
+  // Only *submissions* (non-GET) to an auth route count as an "attempt" for the
+  // strict 5/15min limit — otherwise merely viewing /login (incl. redirects into
+  // it) would lock a user out. Fixes the SECURITY.md §9b "GET /login" item.
+  const isAuthPath =
     p === "/login" ||
     p === "/signup" ||
-    p.startsWith("/auth/") ||
     p.startsWith("/api/auth/") ||
     p.startsWith("/login/") ||
-    p.startsWith("/signup/")
-  ) {
-    return "auth";
-  }
+    p.startsWith("/signup/");
+  if (isAuthPath && method !== "GET") return "auth";
   if (p.startsWith("/api/") || method !== "GET") return "api";
   return "pages";
 }

@@ -189,9 +189,10 @@ risk is latent — **fix before wiring the relevant feature / before launch.**
   folds into the "move to Upstash/KV" item.
 - **MED — if `updateSession()` throws, middleware crashes** without the security
   response. Wrap in try/catch and fail closed.
-- **Minor UX bug (noted): `GET /login` currently gets the strict auth rule (5/15 min)**,
-  so viewing the login page 6× locks it out. Fix in `ruleForPath`: the auth rule should
-  apply to *submissions* (non-GET) only; GET auth pages → `pages` rule.
+- ~~Minor UX bug: `GET /login` got the strict auth rule (5/15 min)~~ — **FIXED
+  (2026-07-07, during P2):** `ruleForPath` now applies the auth rule to *submissions*
+  (non-GET) only; GET auth pages use the `pages` rule. Verified: 8× GET `/login` → all
+  200, POST `/login` still caps at 5.
 
 **Validation / SSRF** (`validate.ts` — guard not yet wired to any fetch)
 - **HIGH — `assertSafeBaseUrl` bypasses:** IPv4-mapped IPv6 `[::ffff:127.0.0.1]`,

@@ -1,5 +1,7 @@
 import { color, TABS } from "@dashboard/ui";
 import { rankInfo } from "@dashboard/engine";
+import { createClient } from "@/lib/supabase/server";
+import { signOut } from "@/lib/auth/actions";
 
 /**
  * P0 scaffold — a STATIC recreation of the console shell to prove the design
@@ -25,9 +27,46 @@ const HABITS = [
   { name: "Meditate 10 minutes", done: false },
 ];
 
-export default function Home() {
+async function currentEmail(): Promise<string | null> {
+  // Env-guarded so the local scaffold renders before a Supabase project is wired.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return null;
+  }
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return user?.email ?? null;
+}
+
+export default async function Home() {
+  const email = await currentEmail();
   return (
     <main className="min-h-screen p-8 md:p-16" style={{ background: color.bg }}>
+      {email ? (
+        <div
+          className="mx-auto mb-3 flex max-w-[1480px] items-center justify-end gap-3"
+          style={{ fontFamily: "var(--font-mono)" }}
+        >
+          <span style={{ fontSize: 11, color: color.dim }}>{email}</span>
+          <form action={signOut}>
+            <button
+              type="submit"
+              style={{
+                background: "transparent",
+                border: `1px solid ${color.line}`,
+                color: color.dim,
+                fontSize: 10,
+                letterSpacing: "0.16em",
+                padding: "5px 10px",
+                cursor: "pointer",
+              }}
+            >
+              SIGN OUT
+            </button>
+          </form>
+        </div>
+      ) : null}
       <div
         className="relative mx-auto max-w-[1480px] overflow-hidden border p-6"
         style={{
