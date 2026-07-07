@@ -13,7 +13,7 @@
 | Repo + GitHub | ✅ private `abhinav-rb/Dashboard`; only the initial docs commit is pushed |
 | P0 — Monorepo scaffold | ✅ done, typecheck + build + dev-server verified |
 | **P1 — Engine + golden tests** | ✅ **done, 32 tests passing** — independently verified vs spec; 1 minor label bug found & fixed |
-| **P2 — Auth + schema + RLS** | 🟡 code-complete — schema + client wiring + auth UI + server actions + **route protection + sign-out** done (61 tests, build green). Only remaining: wire a live Supabase backend (Docker/cloud) to apply migrations, run the RLS isolation test, and gen DB types |
+| **P2 — Auth + schema + RLS** | ✅ **VERIFIED on live cloud backend** (2026-07-07) — 13/13 tables applied, RLS isolation (6 checks) pass, `WITH CHECK`/server-authoritative confirmed, route protection (unauth `/`→`/login`, 307) confirmed, 61 unit tests + build green. Optional leftover: DB type gen (`supabase gen types`, needs CLI) |
 | **Security** | ✅ pass 1 (rate limit, validation, CSP, DB grants) + **full audit run** (both rounds) — findings in [SECURITY.md](SECURITY.md) §9/§9b; round-2 fixes are the next hardening batch |
 | P3–P9 | ⬜ not started (see BUILD_PLAN §9) |
 
@@ -125,9 +125,10 @@ npm run dev --workspace web       # dev server on :3000
 ## 6. Next steps (in order)
 1. ~~Re-run the independent engine-vs-spec verification~~ ✅ done — bug fixed, **32 tests green**.
 2. **Pick the P2 backend:** local Supabase stack (**needs Docker**) or a cloud Supabase project. Auth/RLS can't be *exercised* until one exists. Then `supabase db reset` to apply `0001`+`0002`, and `supabase gen types` for DB types.
-3. **Finish P2:** ~~auth UI + server actions + route protection + sign-out~~ ✅ done. Remaining **needs a live backend (cloud chosen)** — follow **[supabase/SETUP.md](supabase/SETUP.md)**: create a Supabase project, fill `apps/web/.env.local`, apply the 3 migrations, then verify with `node --env-file=apps/web/.env.local scripts/rls-isolation.mjs` and `supabase gen types`.
-4. **Apply the SECURITY.md §9b hardening batch** (cross-tenant FK triggers, XFF keying, SSRF host-normalization, `ruleForPath` GET fix, etc.) — self-contained edits to the security/migration files.
-5. Then **P3** (HOME live + Action Layer) → **P4** (persistence + nightly rollover) → P5+ per [BUILD_PLAN.md](BUILD_PLAN.md) §9.
+3. ~~Finish + verify P2~~ ✅ **DONE** — auth flow, route protection, RLS all verified on the live cloud project (Supabase ref `damrqhtagaacygolqrly`). Optional: `supabase gen types` for typed queries (needs the CLI via brew/npx).
+4. **P3 — HOME live + Action Layer:** wire habits/tasks/dial/score/schedule to Supabase with the server-authoritative Action Layer (BUILD_PLAN §5, §3). *This is next.*
+5. **Apply the SECURITY.md §9b hardening batch** (cross-tenant FK triggers, XFF keying, SSRF host-normalization, etc.) — before public beta.
+6. Then **P4** (persistence + nightly rollover) → P5+ per [BUILD_PLAN.md](BUILD_PLAN.md) §9.
 
 ---
 
