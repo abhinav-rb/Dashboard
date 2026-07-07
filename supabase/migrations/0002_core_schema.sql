@@ -15,13 +15,18 @@
 create extension if not exists pgcrypto;
 
 -- ---------- RLS helpers (dropped at the end) ----------
+-- Idempotent: drop-then-create each policy so this migration can be safely re-run.
 create or replace function public._owner_rls(t text)
 returns void language plpgsql as $$
 begin
   execute format('alter table public.%I enable row level security', t);
+  execute format('drop policy if exists %I on public.%I', t || '_sel', t);
   execute format('create policy %I on public.%I for select using (auth.uid() = user_id)', t || '_sel', t);
+  execute format('drop policy if exists %I on public.%I', t || '_ins', t);
   execute format('create policy %I on public.%I for insert with check (auth.uid() = user_id)', t || '_ins', t);
+  execute format('drop policy if exists %I on public.%I', t || '_upd', t);
   execute format('create policy %I on public.%I for update using (auth.uid() = user_id) with check (auth.uid() = user_id)', t || '_upd', t);
+  execute format('drop policy if exists %I on public.%I', t || '_del', t);
   execute format('create policy %I on public.%I for delete using (auth.uid() = user_id)', t || '_del', t);
 end $$;
 
@@ -29,6 +34,7 @@ create or replace function public._owner_readonly_rls(t text)
 returns void language plpgsql as $$
 begin
   execute format('alter table public.%I enable row level security', t);
+  execute format('drop policy if exists %I on public.%I', t || '_sel', t);
   execute format('create policy %I on public.%I for select using (auth.uid() = user_id)', t || '_sel', t);
 end $$;
 
@@ -64,6 +70,7 @@ begin
   return new;
 end $$;
 
+drop trigger if exists habits_cap on public.habits;
 create trigger habits_cap
   before insert on public.habits
   for each row when (new.active)
@@ -234,11 +241,15 @@ select public._owner_readonly_rls('points_ledger');
 -- NOTE(P9): encrypted columns will be isolated from the API (private schema or
 -- column privileges) so `select *` can never leak them. Draft posture for now.
 alter table public.connected_sources enable row level security;
+drop policy if exists connected_sources_sel on public.connected_sources;
 create policy connected_sources_sel on public.connected_sources for select using (auth.uid() = user_id);
+drop policy if exists connected_sources_del on public.connected_sources;
 create policy connected_sources_del on public.connected_sources for delete using (auth.uid() = user_id);
 
 alter table public.ai_credentials enable row level security;
+drop policy if exists ai_credentials_sel on public.ai_credentials;
 create policy ai_credentials_sel on public.ai_credentials for select using (auth.uid() = user_id);
+drop policy if exists ai_credentials_del on public.ai_credentials;
 create policy ai_credentials_del on public.ai_credentials for delete using (auth.uid() = user_id);
 
 -- ---------- clean up helpers ----------
