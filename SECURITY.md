@@ -171,6 +171,16 @@ risk is latent — **fix before wiring the relevant feature / before launch.**
   to another user's habit — RLS checks the child row's `user_id`, not the parent's
   owner. Fix: a `BEFORE INSERT/UPDATE` trigger (or policy) asserting the referenced
   parent's `user_id = auth.uid()`. (Mitigated: attacker must know the target UUID.)
+  **Empirically confirmed 2026-07-07** during P2 verification — user B successfully
+  created a task referencing user A's `goal_id`.
+- **MED — migration `0003` column-hardening is over-restrictive (found during P2
+  verification).** Revoking table-level SELECT and granting column-level SELECT makes
+  `ai_credentials` / `connected_sources` return `permission denied for table` to
+  authenticated clients — they can't read even the *safe* columns (status/provider/
+  model) the UI needs in P6/P7. It **fails secure** (encrypted columns are definitely
+  hidden; tables are unused today, so no current impact), but redesign before P6/P7:
+  keep encrypted tokens in a **private schema** (not API-exposed) or expose a **view**
+  of safe columns; the base table stays service-role-only.
 - **MED — `enforce_habit_cap` TOCTOU.** Count-then-insert races let concurrent inserts
   exceed 5 active habits. Fix: advisory lock, or a capped unique index on position.
 - **MED — `handle_new_user` stores unsanitized `raw_user_meta_data->>'name'`** as
