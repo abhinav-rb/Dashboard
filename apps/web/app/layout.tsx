@@ -13,10 +13,12 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Reading the per-request CSP nonce opts the app into dynamic rendering, which
-  // is what makes Next apply the nonce to its own inline scripts (SECURITY.md §5,
-  // CBE-1). Without this, the strict-dynamic CSP would block hydration.
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // Calling headers() opts the app into dynamic rendering, which is what makes Next
+  // apply the per-request CSP nonce to its own inline scripts (SECURITY.md §5,
+  // CBE-1). Without dynamic rendering, the strict-dynamic CSP would block hydration.
+  // NOTE: do NOT set nonce on the font <link> — browsers strip the nonce attribute
+  // value, so the server ("<uuid>") and client ("") disagree → hydration mismatch.
+  await headers();
   return (
     <html lang="en">
       <head>
@@ -34,7 +36,6 @@ export default async function RootLayout({
         <link
           href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
           rel="stylesheet"
-          nonce={nonce}
         />
       </head>
       <body>{children}</body>

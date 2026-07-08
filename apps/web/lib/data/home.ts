@@ -28,6 +28,7 @@ export interface HomeData {
   habits: HomeHabit[];
   tasks: HomeTask[];
   lifetimePoints: number;
+  streak: { posStreakPrev: number; negStreakPrev: number; bestStreak: number };
   /** Derived, server-side, from real data — never persisted here (that's P4). */
   score: ScoreResult;
   progress: number;
@@ -92,6 +93,7 @@ export async function getHomeData(): Promise<HomeData | null> {
     habits,
     tasks,
     lifetimePoints,
+    streak,
     score: s,
     progress: computeProgress(habits, tasks),
     rank: rankInfo(lifetimePoints + s.change),
