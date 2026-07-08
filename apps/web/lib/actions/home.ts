@@ -15,7 +15,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { SCORING } from "@dashboard/config";
 import { createClient } from "@/lib/supabase/server";
-import { habitInput, taskInput, dateKey } from "@/lib/security/validate";
+import { habitInput, taskInput, scheduleItemInput, dateKey } from "@/lib/security/validate";
 
 const uuid = z.string().uuid();
 const habitName = habitInput.shape.name;
@@ -104,5 +104,54 @@ export async function removeTask(taskId: string) {
   const id = uuid.parse(taskId);
   const { supabase } = await authed();
   await supabase.from("tasks").delete().eq("id", id);
+  revalidatePath("/");
+}
+
+// ---------- schedule ----------
+
+export async function addScheduleItem(input: {
+  date: string;
+  startMin: number;
+  endMin: number;
+  title: string;
+  tag?: string;
+}) {
+  const p = scheduleItemInput.parse(input);
+  const { supabase, userId } = await authed();
+  await supabase.from("schedule_items").insert({
+    user_id: userId,
+    date: p.date,
+    start_min: p.startMin,
+    end_min: p.endMin,
+    title: p.title,
+    tag: p.tag ?? null,
+  });
+  revalidatePath("/");
+}
+
+export async function toggleScheduleItem(id: string) {
+  const sid = uuid.parse(id);
+  const { supabase } = await authed();
+  const { data: existing } = await supabase
+    .from("schedule_items")
+    .select("id, done")
+    .eq("id", sid)
+    .maybeSingle();
+  if (existing) await supabase.from("schedule_items").update({ done: !existing.done }).eq("id", sid);
+  revalidatePath("/");
+}
+
+export async function updateScheduleTitle(id: string, title: string) {
+  const sid = uuid.parse(id);
+  const t = habitName.parse(title);
+  const { supabase } = await authed();
+  await supabase.from("schedule_items").update({ title: t }).eq("id", sid);
+  revalidatePath("/");
+}
+
+export async function removeScheduleItem(id: string) {
+  const sid = uuid.parse(id);
+  const { supabase } = await authed();
+  await supabase.from("schedule_items").delete().eq("id", sid);
   revalidatePath("/");
 }

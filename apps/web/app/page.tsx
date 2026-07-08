@@ -8,8 +8,13 @@ import { HomeConsole } from "./HomeConsole";
  * users to /login, so `data` is normally present; the null branch covers the
  * local scaffold with no backend wired.
  */
-export default async function Home() {
-  const data = await getHomeData();
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ date?: string }>;
+}) {
+  const { date } = await searchParams;
+  const data = await getHomeData(date);
 
   if (!data) {
     return (

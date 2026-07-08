@@ -21,12 +21,27 @@ export interface HomeTask {
   done: boolean;
 }
 
+export interface HomeScheduleItem {
+  id: string;
+  /** Minutes from midnight. */
+  start: number;
+  end: number;
+  title: string;
+  tag: string;
+  done: boolean;
+}
+
 export interface HomeData {
   email: string;
+  /** Selected date (YYYY-MM-DD). */
   date: string;
+  /** The user's real "today" in their timezone. */
+  today: string;
+  isToday: boolean;
   timezone: string;
   habits: HomeHabit[];
   tasks: HomeTask[];
+  schedule: HomeScheduleItem[];
   lifetimePoints: number;
   streak: { posStreakPrev: number; negStreakPrev: number; bestStreak: number };
   /** Derived, server-side, from real data — never persisted here (that's P4). */
@@ -40,7 +55,7 @@ export interface HomeData {
  * server-side via @dashboard/engine. Returns null when unauthenticated (the local
  * scaffold with no backend, or a signed-out request — middleware normally redirects).
  */
-export async function getHomeData(): Promise<HomeData | null> {
+export async function getHomeData(dateArg?: string): Promise<HomeData | null> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     return null;
   }
@@ -57,13 +72,22 @@ export async function getHomeData(): Promise<HomeData | null> {
     .single();
 
   const timezone = profile?.timezone ?? "UTC";
-  const date = todayKey(timezone);
+  const today = todayKey(timezone);
+  // Selected date drives which day's data loads; must be a valid YYYY-MM-DD.
+  const date = dateArg && /^\d{4}-\d{2}-\d{2}$/.test(dateArg) ? dateArg : today;
+  const isToday = date === today;
 
-  const [{ data: habitRows }, { data: completions }, { data: taskRows }] = await Promise.all([
-    supabase.from("habits").select("id, name, position").eq("active", true).order("position"),
-    supabase.from("habit_completions").select("habit_id, done").eq("date", date),
-    supabase.from("tasks").select("id, name, tag, done, position").eq("date", date).order("position"),
-  ]);
+  const [{ data: habitRows }, { data: completions }, { data: taskRows }, { data: scheduleRows }] =
+    await Promise.all([
+      supabase.from("habits").select("id, name, position").eq("active", true).order("position"),
+      supabase.from("habit_completions").select("habit_id, done").eq("date", date),
+      supabase.from("tasks").select("id, name, tag, done, position").eq("date", date).order("position"),
+      supabase
+        .from("schedule_items")
+        .select("id, start_min, end_min, title, tag, done")
+        .eq("date", date)
+        .order("start_min"),
+    ]);
 
   const habits: HomeHabit[] = (habitRows ?? []).map((h) => ({
     id: h.id,
@@ -77,6 +101,14 @@ export async function getHomeData(): Promise<HomeData | null> {
     tag: t.tag ?? "",
     done: t.done,
   }));
+  const schedule: HomeScheduleItem[] = (scheduleRows ?? []).map((e) => ({
+    id: e.id,
+    start: e.start_min,
+    end: e.end_min,
+    title: e.title,
+    tag: e.tag ?? "",
+    done: e.done,
+  }));
 
   const streak = {
     posStreakPrev: profile?.pos_streak ?? 0,
@@ -89,9 +121,12 @@ export async function getHomeData(): Promise<HomeData | null> {
   return {
     email: user.email ?? "",
     date,
+    today,
+    isToday,
     timezone,
     habits,
     tasks,
+    schedule,
     lifetimePoints,
     streak,
     score: s,

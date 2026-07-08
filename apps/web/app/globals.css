@@ -43,12 +43,62 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Ambient scanline sweep from the design handoff (Motion). */
+/* Ambient motion from the design handoff (Motion). */
 @keyframes scanmove {
   from {
     transform: translateY(-100%);
   }
   to {
     transform: translateY(2200px);
+  }
+}
+@keyframes datasweep {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+@keyframes glitch {
+  0%,
+  100% {
+    transform: translate(0, 0) skewX(0);
+    opacity: 1;
+  }
+  18% {
+    transform: translate(-2px, 1px) skewX(-10deg);
+    opacity: 0.6;
+  }
+  36% {
+    transform: translate(2px, -1px) skewX(8deg);
+    opacity: 0.85;
+  }
+  54% {
+    transform: translate(-1px, -1px) skewX(-4deg);
+    opacity: 0.5;
+  }
+  72% {
+    transform: translate(1px, 1px) skewX(3deg);
+    opacity: 0.9;
+  }
+}
+
+/* Respect reduced-motion: kill ambient loops (JS eases still run, but briefly). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
