@@ -1,12 +1,24 @@
 import { ConsoleShell } from "../ConsoleShell";
+import { getJournal } from "@/lib/data/journal";
+import { WriteConsole } from "./WriteConsole";
 import { color } from "@dashboard/ui";
 
-export default function WritePage() {
+export default async function WritePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ date?: string }>;
+}) {
+  const { date } = await searchParams;
+  const data = await getJournal(date);
   return (
     <ConsoleShell active="write">
-      <div style={{ border: `1px solid ${color.line}`, background: color.panel, padding: 24, font: "500 13px/1.6 var(--font-mono)", color: color.dim }}>
-        WRITE — daily journal. Coming in this build.
-      </div>
+      {data ? (
+        <WriteConsole data={data} />
+      ) : (
+        <div style={{ border: `1px solid ${color.line}`, background: color.panel, padding: 24, color: color.dim, font: "500 13px/1.6 var(--font-mono)" }}>
+          No session.
+        </div>
+      )}
     </ConsoleShell>
   );
 }
