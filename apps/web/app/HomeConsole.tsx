@@ -16,6 +16,7 @@ import {
 import { signOut } from "@/lib/auth/actions";
 import { Calendar } from "./Calendar";
 import { Schedule } from "./Schedule";
+import { TabStrip } from "./TabStrip";
 
 const mono = "var(--font-mono)";
 const disp = "var(--font-display)";
@@ -185,6 +186,8 @@ export function HomeConsole({ data }: { data: HomeData }) {
             </form>
           </div>
         </header>
+
+        <TabStrip active="home" />
 
         {/* RANK BANNER */}
         <div style={{ position: "relative", zIndex: 2, display: "flex", alignItems: "center", flexWrap: "wrap", marginTop: 8, border: "1px solid rgba(180,140,255,.3)", background: `linear-gradient(90deg,rgba(180,140,255,.12),rgba(95,208,255,.04) 55%,transparent),${color.panel}` }}>

@@ -65,6 +65,7 @@ export async function addHabit(name: string) {
 
   await supabase.from("habits").insert({ user_id: userId, name: n, position: count ?? 0 });
   revalidatePath("/");
+  revalidatePath("/account");
 }
 
 export async function removeHabit(habitId: string) {
@@ -72,6 +73,16 @@ export async function removeHabit(habitId: string) {
   const { supabase } = await authed();
   await supabase.from("habits").delete().eq("id", id); // RLS scopes to owner
   revalidatePath("/");
+  revalidatePath("/account");
+}
+
+export async function renameHabit(habitId: string, name: string) {
+  const id = uuid.parse(habitId);
+  const n = habitName.parse(name);
+  const { supabase } = await authed();
+  await supabase.from("habits").update({ name: n }).eq("id", id);
+  revalidatePath("/");
+  revalidatePath("/account");
 }
 
 // ---------- tasks ----------
