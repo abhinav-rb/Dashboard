@@ -45,8 +45,11 @@ export async function updateSession(request: NextRequest, requestHeaders?: Heade
   // Route protection (P2): unauthenticated users may only reach auth routes;
   // authenticated users are bounced away from login/signup.
   const path = request.nextUrl.pathname;
-  const isAuthRoute = path === "/login" || path === "/signup" || path.startsWith("/auth");
-  if (!user && !isAuthRoute) return redirectPreservingCookies(request, response, "/login");
+  // /api routes do their own auth (e.g. the cron CRON_SECRET) and must return
+  // status codes, never a login redirect.
+  const isPublic =
+    path === "/login" || path === "/signup" || path.startsWith("/auth") || path.startsWith("/api");
+  if (!user && !isPublic) return redirectPreservingCookies(request, response, "/login");
   if (user && (path === "/login" || path === "/signup")) {
     return redirectPreservingCookies(request, response, "/");
   }
