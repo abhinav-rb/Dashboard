@@ -16,7 +16,8 @@
 | **P2 — Auth + schema + RLS** | ✅ **VERIFIED on live cloud backend** (2026-07-07) — 13/13 tables applied, RLS isolation (6 checks) pass, `WITH CHECK`/server-authoritative confirmed, route protection (unauth `/`→`/login`, 307) confirmed, 61 unit tests + build green. Optional leftover: DB type gen (`supabase gen types`, needs CLI) |
 | **Security** | ✅ pass 1 (rate limit, validation, CSP, DB grants) + **full audit run** (both rounds) — findings in [SECURITY.md](SECURITY.md) §9/§9b; round-2 fixes are the next hardening batch |
 | **P3 — HOME live + Action Layer** | ✅ **complete + browser-verified** — habits, tasks, **schedule** (timeline CRUD), **calendar date-nav** (read-only past days), gate mechanic, live engine scoring, all persisted per-user through the server-authoritative Action Layer. Verified end-to-end (sign-in → toggle → gate opens → dial 47%→67% → score −40→+20). Animations in; responsive/polish deferred to the V1 polish pass. |
-| P4–P9 | ⬜ not started (see BUILD_PLAN §9) |
+| **P4 — Persistence + rollover** | ✅ **complete + live-verified (12/12)** — `settleDay` engine (38 tests) + `settleDueDays` freezes each finished day into `daily_records`/`points_ledger`, advances streaks + §8 held points + lifetime points; idempotent, `CRON_SECRET`-protected `/api/cron/rollover` (Vercel hourly cron). Activates on Vercel deploy; runnable manually now. |
+| P5–P9 | ⬜ not started (see BUILD_PLAN §9) |
 
 **Everything is local. Nothing beyond the first commit is pushed** — per the user's "keep it local until the security pass."
 
@@ -128,7 +129,8 @@ npm run dev --workspace web       # dev server on :3000
 2. **Pick the P2 backend:** local Supabase stack (**needs Docker**) or a cloud Supabase project. Auth/RLS can't be *exercised* until one exists. Then `supabase db reset` to apply `0001`+`0002`, and `supabase gen types` for DB types.
 3. ~~Finish + verify P2~~ ✅ **DONE** — auth flow, route protection, RLS all verified on the live cloud project (Supabase ref `damrqhtagaacygolqrly`). Optional: `supabase gen types` for typed queries (needs the CLI via brew/npx).
 4. ~~P3 — HOME live~~ ✅ **DONE** (schedule + calendar date-nav + gate + live scoring, browser-verified). ⚠️ Apply migration **`0004`** in the Supabase SQL editor so real signups get the 5 seeded habits. Responsive/visual polish deferred to the V1 polish pass (per owner: prototype first, polish after P1–8 + hardening).
-5. **P4 — persistence + nightly rollover:** freeze each day into `daily_records`, advance streaks, process §8 held points, commit rank points (the pieces P3 derives live but doesn't yet persist across days).
+5. ~~P4 — persistence + nightly rollover~~ ✅ **DONE + live-verified** (`settleDay` engine, `settleDueDays`, cron route). ⚠️ To activate the schedule: deploy to Vercel (reads `vercel.json` cron) and set `CRON_SECRET` in Vercel env. Verify anytime: `ROLLOVER_URL=http://localhost:<port>/api/cron/rollover node --env-file=apps/web/.env.local scripts/verify-p4.mjs`.
+6. **P5 — remaining tabs:** WRITE (journal), TRACK (real heatmap + charts from `daily_records`), HEALTH (manual entry), ACCOUNT (rank ladder + habit manager). *Next.*
 6. **Apply the SECURITY.md §9b hardening batch** before public beta.
 7. Then P5+ per [BUILD_PLAN.md](BUILD_PLAN.md) §9.
 
