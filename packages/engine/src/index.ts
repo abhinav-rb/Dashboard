@@ -13,6 +13,12 @@ export { mult, rankInfo } from "./rank";
 export { score, type ScoreInput } from "./score";
 export { computeProgress } from "./progress";
 export { rolloverDay, type RolloverInput, type RolloverResult } from "./rollover";
+export {
+  settleDay,
+  type SettleInput,
+  type SettleResult,
+  type DailyRecord,
+} from "./settle";
 
 // Re-export config + types so consumers can import everything from one place.
 export * from "@dashboard/types";
