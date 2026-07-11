@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { color } from "@dashboard/ui";
 import type { HealthData } from "@/lib/data/health";
 import { saveHealthMetrics } from "@/lib/actions/health";
+import { DateNav } from "../DateNav";
 
 const mono = "var(--font-mono)";
 const disp = "var(--font-display)";
@@ -43,7 +44,8 @@ export function HealthConsole({ data }: { data: HealthData }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <span style={{ font: `700 20px/1 ${disp}`, color: color.text }}>HEALTH</span>
-        <span style={{ font: `500 10px/1 ${mono}`, letterSpacing: ".18em", color: color.dim }}>{data.date} · MANUAL ENTRY</span>
+        <span style={{ font: `500 10px/1 ${mono}`, letterSpacing: ".18em", color: color.dim }}>MANUAL ENTRY</span>
+        <DateNav basePath="/health" date={data.date} today={data.today} />
         <span style={{ flex: 1 }} />
         <button onClick={save} style={{ background: "rgba(95,208,255,.12)", border: `1px solid ${color.cy}`, color: color.cy, font: `700 10px/1 ${mono}`, letterSpacing: ".16em", padding: "9px 14px", cursor: "pointer" }}>SAVE ▸</button>
       </div>

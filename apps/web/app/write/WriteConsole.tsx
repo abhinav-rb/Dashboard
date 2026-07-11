@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { color } from "@dashboard/ui";
 import type { JournalData } from "@/lib/data/journal";
 import { addJournalEntry, deleteJournalEntry } from "@/lib/actions/journal";
+import { DateNav } from "../DateNav";
 
 const mono = "var(--font-mono)";
 const disp = "var(--font-display)";
@@ -34,7 +35,14 @@ export function WriteConsole({ data }: { data: JournalData }) {
   };
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.5fr) minmax(0,1fr)", gap: 18, alignItems: "start" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+        <span style={{ font: `700 20px/1 ${disp}`, color: color.text }}>WRITE</span>
+        <span style={{ font: `500 10px/1 ${mono}`, letterSpacing: ".2em", color: color.dim }}>DAILY JOURNAL</span>
+        <span style={{ flex: 1 }} />
+        <DateNav basePath="/write" date={data.date} today={data.today} />
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.5fr) minmax(0,1fr)", gap: 18, alignItems: "start" }}>
       {/* editor + day entries */}
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
         <div style={{ border: `1px solid ${color.line}`, background: color.panel, padding: 16 }}>
@@ -93,6 +101,7 @@ export function WriteConsole({ data }: { data: JournalData }) {
             </div>
           </button>
         ))}
+      </div>
       </div>
     </div>
   );
