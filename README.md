@@ -43,11 +43,15 @@ Next.js (App Router) + React + TypeScript + Tailwind v4 on **Vercel**, backed by
 
 ## Status
 
-**In active build.** Done: monorepo scaffold, the pure scoring/ranking **engine**
-(spec-faithful, 32 tests, independently verified), the HUD shell, the full Supabase
-schema (migrations), Supabase auth wiring, and a first **security pass** (rate
-limiting, input validation, CSP/headers, DB hardening). In progress: auth UI +
-wiring to a live backend. See **[PROGRESS.md](PROGRESS.md)** to resume.
+**Working prototype (P0–P8).** Live on a cloud Supabase backend: multi-user auth
+(email + Google) with RLS, the six-tab console (**HOME** with habits/tasks/schedule/
+calendar + live engine scoring · **WRITE** journal · **TRACK** heatmap · **HEALTH**
+manual metrics · **AI** BYOK assistant · **ACCOUNT** rank ladder + habit manager),
+the server-authoritative **Action Layer**, the nightly **rollover** (daily_records +
+streaks + held points, live-verified), a **Canvas** integration, and a first
+**security pass** (rate limiting, validation, CSP, DB hardening — 67 tests).
+**Remaining:** Google/Health OAuth, the Tauri desktop build, and the **P9 security
+hardening** + polish pass before beta. See **[PROGRESS.md](PROGRESS.md)** to resume.
 
 ## Docs map
 

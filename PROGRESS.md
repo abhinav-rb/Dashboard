@@ -17,7 +17,11 @@
 | **Security** | ✅ pass 1 (rate limit, validation, CSP, DB grants) + **full audit run** (both rounds) — findings in [SECURITY.md](SECURITY.md) §9/§9b; round-2 fixes are the next hardening batch |
 | **P3 — HOME live + Action Layer** | ✅ **complete + browser-verified** — habits, tasks, **schedule** (timeline CRUD), **calendar date-nav** (read-only past days), gate mechanic, live engine scoring, all persisted per-user through the server-authoritative Action Layer. Verified end-to-end (sign-in → toggle → gate opens → dial 47%→67% → score −40→+20). Animations in; responsive/polish deferred to the V1 polish pass. |
 | **P4 — Persistence + rollover** | ✅ **complete + live-verified (12/12)** — `settleDay` engine (38 tests) + `settleDueDays` freezes each finished day into `daily_records`/`points_ledger`, advances streaks + §8 held points + lifetime points; idempotent, `CRON_SECRET`-protected `/api/cron/rollover` (Vercel hourly cron). Activates on Vercel deploy; runnable manually now. |
-| P5–P9 | ⬜ not started (see BUILD_PLAN §9) |
+| **P5 — Remaining tabs** | ✅ prototype done — nav shell + WRITE (journal), TRACK (30-day heatmap from `daily_records`), HEALTH (manual entry vs targets), ACCOUNT (profile, 8-rank ladder, habit manager). Build green. |
+| **P6 — Integrations** | 🟡 framework + **Canvas (PAT) connector with real sync** + Linked-Apps UI done. Google Calendar / Health = **OAuth setup required** (need your Google Cloud creds). |
+| **P7 — AI (BYOK)** | ✅ prototype done — encrypted key storage (AES-GCM), connect/disconnect, `/api/assistant` proxy (model call **deferred/stub** per plan), chat UI + quick actions. |
+| **P8 — Desktop (Tauri v2)** | 🟡 scaffolded (`apps/desktop/`: config + shell + build docs). **Not compiled** — needs the Rust/Tauri toolchain (see apps/desktop/README.md). |
+| **P9 — Security hardening** | ⬜ SECURITY.md §9b batch + audit re-run before beta. |
 
 **Everything is local. Nothing beyond the first commit is pushed** — per the user's "keep it local until the security pass."
 
@@ -130,9 +134,10 @@ npm run dev --workspace web       # dev server on :3000
 3. ~~Finish + verify P2~~ ✅ **DONE** — auth flow, route protection, RLS all verified on the live cloud project (Supabase ref `damrqhtagaacygolqrly`). Optional: `supabase gen types` for typed queries (needs the CLI via brew/npx).
 4. ~~P3 — HOME live~~ ✅ **DONE** (schedule + calendar date-nav + gate + live scoring, browser-verified). ⚠️ Apply migration **`0004`** in the Supabase SQL editor so real signups get the 5 seeded habits. Responsive/visual polish deferred to the V1 polish pass (per owner: prototype first, polish after P1–8 + hardening).
 5. ~~P4 — persistence + nightly rollover~~ ✅ **DONE + live-verified** (`settleDay` engine, `settleDueDays`, cron route). ⚠️ To activate the schedule: deploy to Vercel (reads `vercel.json` cron) and set `CRON_SECRET` in Vercel env. Verify anytime: `ROLLOVER_URL=http://localhost:<port>/api/cron/rollover node --env-file=apps/web/.env.local scripts/verify-p4.mjs`.
-6. **P5 — remaining tabs:** WRITE (journal), TRACK (real heatmap + charts from `daily_records`), HEALTH (manual entry), ACCOUNT (rank ladder + habit manager). *Next.*
-6. **Apply the SECURITY.md §9b hardening batch** before public beta.
-7. Then P5+ per [BUILD_PLAN.md](BUILD_PLAN.md) §9.
+6. ~~P5 (tabs) · P7 (AI BYOK)~~ ✅ prototype-done. **P6:** Canvas connector real; still need to **wire Google Calendar + Health OAuth** (a Google Cloud project + client id/secret). **P8:** build the Tauri desktop binary on a machine with Rust (see `apps/desktop/README.md`).
+7. **P9 — security hardening (before beta):** SECURITY.md §9b batch (cross-tenant FK triggers, XFF keying, SSRF host-normalization + runtime IP re-check, redesign `0003` so ai_credentials/connected_sources are client-readable-yet-safe, bidi sanitize), rate-limit store → Upstash/KV, re-run the audit, **rotate the exposed `service_role` key**.
+8. **Polish pass** (owner-deferred): animations/responsive/visual refinement, `next/font` self-hosting (tightens CSP, CBE-5).
+9. ⚠️ Standing: apply migration **`0004`** in the SQL editor so real signups get seeded habits.
 
 ---
 
