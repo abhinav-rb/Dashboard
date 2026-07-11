@@ -1,12 +1,12 @@
 import { ConsoleShell } from "../ConsoleShell";
-import { color } from "@dashboard/ui";
+import { getAiStatus } from "@/lib/data/ai";
+import { AiConsole } from "./AiConsole";
 
-export default function AiPage() {
+export default async function AiPage() {
+  const status = await getAiStatus();
   return (
     <ConsoleShell active="ai">
-      <div style={{ border: `1px solid ${color.line}`, background: color.panel, padding: 24, font: "500 13px/1.6 var(--font-mono)", color: color.dim }}>
-        AI — bring-your-own-key assistant. Coming in this build.
-      </div>
+      <AiConsole status={status} />
     </ConsoleShell>
   );
 }
