@@ -75,7 +75,7 @@ export async function getTrack(): Promise<TrackData | null> {
       currentStreak: profile?.pos_streak ?? 0,
       bestStreak: profile?.best_streak ?? 0,
       avgCompletion: avg,
-      lifetimePoints: profile?.lifetime_points ?? 3315,
+      lifetimePoints: profile?.lifetime_points ?? 0,
       daysLogged: logged.length,
     },
   };

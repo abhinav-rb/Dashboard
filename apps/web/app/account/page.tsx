@@ -25,7 +25,7 @@ export default async function AccountPage() {
         <LinkedApps sources={sources} />
         <AccountConsole
           habits={habits ?? []}
-          lifetimePoints={profile?.lifetime_points ?? 3315}
+          lifetimePoints={profile?.lifetime_points ?? 0}
           posStreak={profile?.pos_streak ?? 0}
           bestStreak={profile?.best_streak ?? 0}
         />
