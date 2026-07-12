@@ -94,19 +94,27 @@ class MemoryStore implements RateLimitStore {
 const store: RateLimitStore = new MemoryStore();
 
 /**
- * Extract a stable client key. On Vercel/most proxies `x-forwarded-for`'s first
- * entry is the client IP (the platform overwrites the header at the edge, so a
- * client cannot spoof it there). `x-real-ip` is the fallback. Locally, neither
- * exists → single "local" bucket, which is fine for development.
+ * Extract a stable client key (SECURITY.md §9b — XFF spoofing).
+ *
+ * `x-real-ip` is set by the platform edge (Vercel) from the actual TCP peer and
+ * cannot be spoofed by the client → prefer it. If only `x-forwarded-for` exists,
+ * take the **rightmost** hop (the one appended by the trusted proxy nearest us);
+ * the **leftmost** hop is client-supplied and forgeable — using it would let an
+ * attacker rotate the header to get a fresh bucket per request and bypass the
+ * 5-attempt limit. Locally neither header exists → a single "local" bucket.
  */
 export function clientKey(headers: Headers): string {
+  const real = headers.get("x-real-ip")?.trim();
+  if (real) return real;
   const xff = headers.get("x-forwarded-for");
   if (xff) {
-    const first = xff.split(",")[0]?.trim();
-    if (first) return first;
+    const hops = xff
+      .split(",")
+      .map((h) => h.trim())
+      .filter(Boolean);
+    const last = hops[hops.length - 1];
+    if (last) return last;
   }
-  const real = headers.get("x-real-ip");
-  if (real) return real.trim();
   return "local";
 }
 

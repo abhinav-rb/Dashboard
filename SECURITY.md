@@ -1,10 +1,12 @@
 # Security Guide & Handoff — Daily Dashboard
 
 > For everyone building this app. Read this before writing code that touches auth,
-> user data, secrets, external services, or the AI. Last updated: 2026-07-07.
+> user data, secrets, external services, or the AI. Last updated: 2026-07-09 (P9 pass).
 >
-> Status: **pre-beta.** Core security infrastructure is in place and verified; a
-> full external audit + pen-test is still required before public launch (§11).
+> Status: **pre-beta.** Core security infrastructure is in place and verified, and the
+> **P9 hardening pass** has fixed the §9b findings (see §9c). Still required before
+> public launch: apply migration `0005` to the live DB, move the rate limiter to a
+> durable store, re-run the adversarial audit, and rotate the exposed key (§11).
 
 ---
 
@@ -228,6 +230,54 @@ risk is latent — **fix before wiring the relevant feature / before launch.**
 
 ---
 
+## 9c. P9 hardening pass (2026-07-09) — §9b findings resolved
+
+All items in §9b were worked through. Status per finding:
+
+**Fixed in code (built + tested, 76 tests green):**
+- **XFF IP-keying (HIGH)** → `clientKey` now prefers `x-real-ip` (platform-set,
+  unspoofable) and otherwise uses the **rightmost** XFF hop, never the client-supplied
+  leftmost. (`rate-limit.ts`, test updated.)
+- **SSRF host encodings (HIGH)** → `assertSafeBaseUrl` now normalizes the host (trailing
+  dot, IPv6 brackets) and rejects decimal/octal/hex numeric hosts, IPv4-mapped IPv6, and
+  `0.0.0.0`; the `fd`/`fe80` checks are IPv6-literal-scoped (no more false positives on
+  real domains). New tests cover every bypass.
+- **DNS-rebinding (HIGH)** → new `lib/security/ssrf.ts::assertPublicUrl()` resolves the
+  host and re-checks **every resolved IP** at fetch time; the Canvas connector uses it and
+  fetches with `redirect: "error"`. **Any future outbound fetch (AI proxy, OAuth) MUST use
+  `assertPublicUrl` + no-follow redirects.**
+- **`sanitizeText` bidi/zero-width (MED)** → strips bidi overrides (U+202A–202E, U+2066–2069),
+  zero-width/directional marks (U+200B–200F), and BOM. Tested.
+- **Middleware fail-open on throw (MED)** → `updateSession` is wrapped in try/catch; on
+  error, protected routes redirect to `/login` (fail closed) and the CSP is still applied.
+- **`readJsonBody` nesting depth (LOW)** → rejects JSON deeper than 16 levels (422).
+- **vitest major mismatch (LOW)** → aligned to v4 across the monorepo.
+
+**Fixed in migration `0005_p9_hardening.sql` (must be applied to the live DB):**
+- **Cross-tenant FKs (HIGH)** → `BEFORE INSERT/UPDATE` triggers assert `tasks.goal_id` /
+  `schedule_items.goal_id` / `habit_completions.habit_id` reference a parent owned by the
+  same user.
+- **`enforce_habit_cap` TOCTOU (MED)** → per-user `pg_advisory_xact_lock` serializes cap checks.
+- **`goals.appraisal_points` client-writable (LOW)** → UPDATE column-scoped to
+  `title`/`description`/`status`; points are server-only.
+
+**Resolved by design (documented, no code change needed):**
+- **`0003` over-restrictive column grants (MED)** → `ai_credentials` / `connected_sources`
+  are intentionally read **server-side via the admin client, scoped to the session user**
+  (`lib/data/{ai,integrations}.ts`). The base tables stay unreadable by the anon/authenticated
+  roles — this is the intended posture, and the encrypted key columns are never returned to
+  the client. (A safe-columns view is an option if we ever need anon-client reads.)
+- **`handle_new_user` unsanitized `display_name` (MED)** → accepted: it is only ever rendered
+  as escaped React text (never raw HTML), so it cannot execute. Re-evaluate if it's ever used
+  in a non-HTML sink (emails, headers).
+
+**Still open (owner action / infra):**
+- In-memory rate-limit store → move to Upstash/Vercel KV before scale (§3, §11).
+- `IMG_7824.HEIC` in git history → history rewrite is the owner's call (§9b).
+- Re-run the multi-agent adversarial audit and rotate the exposed `service_role` key (§11).
+
+---
+
 ## 10. What will likely cause vulnerabilities later (watch these)
 
 - **The AI agent** doing actions on the user's behalf — prompt injection could make
@@ -247,13 +297,15 @@ risk is latent — **fix before wiring the relevant feature / before launch.**
 
 ## 11. Pre-launch security checklist (must-do before public beta)
 
-- [ ] **Fix the §9b round-2 findings** (all 5 lenses ran 2026-07-07): cross-tenant
-      FK triggers, XFF IP-keying, SSRF host-normalization + runtime IP re-check,
-      `sanitizeText` bidi/zero-width, habit-cap race, `ruleForPath` GET fix.
-- [ ] Re-verify §9b with adversarial refuters (they hit the usage limit this round).
-- [ ] Apply migrations to a real Supabase project and **write a second-user RLS
-      isolation test** that proves cross-tenant read/write fails.
+- [x] **Fix the §9b round-2 findings** — done in the P9 pass (§9c): cross-tenant FK
+      triggers, XFF IP-keying, SSRF host-normalization + runtime IP re-check,
+      `sanitizeText` bidi/zero-width, habit-cap race, middleware fail-closed, JSON depth.
+- [ ] **Apply migration `0005_p9_hardening.sql`** to the live Supabase project (SQL editor).
+- [ ] Re-run the multi-agent adversarial audit (independent verification of §9c fixes).
+- [x] Apply migrations to a real Supabase project + **second-user RLS isolation test**
+      (`scripts/rls-isolation.mjs`, 6/6 pass) — re-run after applying `0005`.
 - [ ] Swap the rate-limit store to Upstash/Vercel KV.
+- [ ] **Rotate the `service_role` key** (was pasted in chat during setup).
 - [ ] Implement BYOK key encryption + server proxy with runtime IP re-check (§7).
 - [ ] `npm audit` clean (currently 2 moderate in Next's bundled `postcss`, build-time
       only — re-evaluate on the next Next.js minor).

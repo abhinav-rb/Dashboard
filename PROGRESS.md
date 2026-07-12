@@ -21,7 +21,7 @@
 | **P6 — Integrations** | 🟡 framework + **Canvas (PAT) connector with real sync** + Linked-Apps UI done. Google Calendar / Health = **OAuth setup required** (need your Google Cloud creds). |
 | **P7 — AI (BYOK)** | ✅ prototype done — encrypted key storage (AES-GCM), connect/disconnect, `/api/assistant` proxy (model call **deferred/stub** per plan), chat UI + quick actions. |
 | **P8 — Desktop (Tauri v2)** | 🟡 scaffolded (`apps/desktop/`: config + shell + build docs). **Not compiled** — needs the Rust/Tauri toolchain (see apps/desktop/README.md). |
-| **P9 — Security hardening** | ⬜ SECURITY.md §9b batch + audit re-run before beta. |
+| **P9 — Security hardening** | ✅ §9b batch fixed (SECURITY.md §9c): XFF keying, SSRF host-normalization + **runtime IP re-check** (anti-rebinding), bidi sanitize, JSON-depth cap, middleware fail-closed, migration `0005` (cross-tenant FK triggers, habit-cap lock, goals grant). 76 tests. **Remaining:** apply `0005` to live DB, rate-limit store → KV, re-run audit, rotate `service_role` key. |
 
 **Everything is local. Nothing beyond the first commit is pushed** — per the user's "keep it local until the security pass."
 
