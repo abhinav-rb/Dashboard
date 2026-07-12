@@ -38,7 +38,7 @@ export function sanitizeText(input: string): string {
   return input
     .normalize("NFC")
     // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "")
     .trim();
 }
 
@@ -157,22 +157,52 @@ export function assertSafeBaseUrl(raw: string): URL {
   }
   if (url.protocol !== "https:") throw new Error("base URL must be https");
   if (url.username || url.password) throw new Error("credentials in URL are not allowed");
-  const host = url.hostname.toLowerCase();
+  // Normalize: lowercase, strip a trailing FQDN-root dot, unwrap IPv6 brackets.
+  let host = url.hostname.toLowerCase().replace(/\.$/, "");
+  const bracketed = host.startsWith("[") && host.endsWith("]");
+  if (bracketed) host = host.slice(1, -1);
+  const isV6 = bracketed || host.includes(":");
+
+  // A standard dotted-quad IPv4 (each octet 1-3 digits).
+  const dottedQuad = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+
+  // Block numeric-IP *encodings* that smuggle loopback past a naive check:
+  // decimal (2130706433), octal (0177.0.0.1), hex (0x7f000001 / 0x7f.0.0.1).
+  if (!isV6 && !dottedQuad && (/^[0-9.]+$/.test(host) || /0x[0-9a-f]/i.test(host))) {
+    throw new Error("numeric host encoding is not allowed");
+  }
+
+  // Embedded IPv4 (dotted-quad, or the tail of an IPv4-mapped IPv6 like ::ffff:127.0.0.1).
+  const v4 = dottedQuad ? host : host.match(/(?:^|:)((?:\d{1,3}\.){3}\d{1,3})$/)?.[1];
+  const privateV4 = (ip: string) =>
+    /^0\./.test(ip) ||
+    /^127\./.test(ip) ||
+    /^10\./.test(ip) ||
+    /^192\.168\./.test(ip) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(ip) ||
+    /^169\.254\./.test(ip) ||
+    ip === "0.0.0.0" ||
+    ip === "255.255.255.255";
+
+  // IPv6 checks only apply to actual IPv6 literals (fixes the fd*/fe80* false
+  // positives that blocked legitimate domains starting "fd"/"fe").
+  const v6Private =
+    isV6 &&
+    (host === "::1" ||
+      host === "::" ||
+      host === "0:0:0:0:0:0:0:1" ||
+      host.startsWith("::ffff:") || // IPv4-mapped
+      /^f[cd]/.test(host) || // unique-local fc00::/7
+      /^fe[89ab]/.test(host)); // link-local fe80::/10
+
   const forbidden =
     host === "localhost" ||
     host.endsWith(".localhost") ||
     host.endsWith(".local") ||
     host.endsWith(".internal") ||
-    host === "169.254.169.254" || // cloud metadata
-    /^127\./.test(host) ||
-    /^10\./.test(host) ||
-    /^192\.168\./.test(host) ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
-    /^169\.254\./.test(host) ||
-    host === "::1" ||
-    host === "[::1]" ||
-    host.startsWith("fd") || // IPv6 ULA (best-effort textual check)
-    host.startsWith("fe80");
+    v6Private ||
+    (!!v4 && privateV4(v4));
+
   if (forbidden) throw new Error("base URL host is not allowed");
   return url;
 }
@@ -201,6 +231,27 @@ export const aiCredentialInput = z
   });
 
 // ---------- body parsing with size + shape rejection ----------
+
+const MAX_JSON_DEPTH = 16;
+
+/** Depth of a parsed JSON value (arrays/objects), iteratively (no stack blow-up). */
+function jsonDepth(value: unknown): number {
+  let max = 0;
+  const stack: { v: unknown; d: number }[] = [{ v: value, d: 1 }];
+  while (stack.length) {
+    const { v, d } = stack.pop()!;
+    if (d > max) max = d;
+    if (d > MAX_JSON_DEPTH) return d; // early out
+    if (Array.isArray(v)) {
+      for (const child of v) stack.push({ v: child, d: d + 1 });
+    } else if (v && typeof v === "object") {
+      for (const child of Object.values(v as Record<string, unknown>)) {
+        stack.push({ v: child, d: d + 1 });
+      }
+    }
+  }
+  return max;
+}
 
 export class PayloadError extends Error {
   constructor(
@@ -235,6 +286,11 @@ export async function readJsonBody<T>(
     parsed = JSON.parse(new TextDecoder().decode(buf));
   } catch {
     throw new PayloadError("malformed JSON body", 400);
+  }
+
+  // Reject deeply-nested JSON before zod walks it (cheap DoS guard, SECURITY.md §9b).
+  if (jsonDepth(parsed) > MAX_JSON_DEPTH) {
+    throw new PayloadError("payload nested too deeply", 422);
   }
 
   const result = schema.safeParse(parsed);

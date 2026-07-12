@@ -1,5 +1,5 @@
 import "server-only";
-import { assertSafeBaseUrl } from "@/lib/security/validate";
+import { assertPublicUrl } from "@/lib/security/ssrf";
 
 export interface CanvasItem {
   name: string;
@@ -16,9 +16,10 @@ export interface CanvasItem {
  * canvas domains.
  */
 export async function syncCanvasTodo(origin: string, token: string): Promise<CanvasItem[]> {
-  assertSafeBaseUrl(origin); // throws if not https / private host
+  await assertPublicUrl(origin); // static host checks + runtime resolved-IP check (anti-rebinding)
   const res = await fetch(`${origin}/api/v1/users/self/todo?per_page=20`, {
     headers: { Authorization: `Bearer ${token}` },
+    redirect: "error", // a redirect can't bounce us to an unvalidated (internal) host
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`Canvas API returned ${res.status}`);

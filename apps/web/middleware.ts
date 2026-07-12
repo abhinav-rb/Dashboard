@@ -40,7 +40,26 @@ export async function middleware(request: NextRequest) {
   requestHeaders.set("content-security-policy", csp);
 
   // ---- Session refresh (Supabase SSR pattern), carrying the nonce'd headers.
-  const response = await updateSession(request, requestHeaders);
+  // Fail CLOSED: if session refresh throws, don't crash the request without the
+  // security headers — for protected routes, bounce to /login (SECURITY.md §9b).
+  let response: NextResponse;
+  try {
+    response = await updateSession(request, requestHeaders);
+  } catch {
+    const path = request.nextUrl.pathname;
+    const isPublic =
+      path === "/login" ||
+      path === "/signup" ||
+      path.startsWith("/auth") ||
+      path.startsWith("/api");
+    if (isPublic) {
+      response = NextResponse.next({ request: { headers: requestHeaders } });
+    } else {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      response = NextResponse.redirect(url);
+    }
+  }
   response.headers.set("content-security-policy", csp);
   return response;
 }

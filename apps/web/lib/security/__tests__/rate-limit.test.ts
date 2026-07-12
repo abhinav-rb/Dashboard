@@ -54,11 +54,13 @@ describe("checkRateLimit — max 5 attempts on auth routes", () => {
 });
 
 describe("clientKey — header handling", () => {
-  it("takes the first x-forwarded-for hop and trims it", () => {
-    expect(clientKey(new Headers({ "x-forwarded-for": " 1.2.3.4 , 5.6.7.8" }))).toBe("1.2.3.4");
+  it("prefers x-real-ip (platform-set, unspoofable)", () => {
+    expect(clientKey(new Headers({ "x-real-ip": "9.9.9.9", "x-forwarded-for": "1.2.3.4" }))).toBe("9.9.9.9");
   });
-  it("falls back to x-real-ip then 'local'", () => {
-    expect(clientKey(new Headers({ "x-real-ip": "9.9.9.9" }))).toBe("9.9.9.9");
+  it("uses the RIGHTMOST x-forwarded-for hop (leftmost is client-spoofable)", () => {
+    expect(clientKey(new Headers({ "x-forwarded-for": " 1.2.3.4 , 5.6.7.8 " }))).toBe("5.6.7.8");
+  });
+  it("falls back to 'local' with no headers", () => {
     expect(clientKey(new Headers())).toBe("local");
   });
 });
