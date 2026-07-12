@@ -193,6 +193,20 @@ Follow [apps/desktop/README.md](apps/desktop/README.md) exactly:
 
 ---
 
+## Beyond V1 — planned next phase (owner, 2026-07-12)
+
+> Not part of V1 — do NOT start until V1 (Steps 1–10) is shipped. Recorded here so the architecture stays compatible.
+
+**Post-V1: ground the AI assistant with RAG over a specific dataset.** After V1, the owner plans to use **RAG (retrieval-augmented generation)** to specialize an existing AI model on a specific dataset — so the assistant answers from that corpus rather than only the user's live app data.
+
+Notes for whoever builds this:
+- **RAG, not fine-tuning.** This retrieves relevant chunks from the dataset at query time and injects them into the prompt — it does *not* retrain model weights. (If the owner later wants true fine-tuning instead, that's a separate, heavier effort with different cost/tooling.) Confirm the dataset, its source, and the intended use with the owner before building.
+- **Fits the existing BYOK boundary.** It slots in behind the Step-3 `/api/assistant` proxy + provider-adapter interface: add a retrieval step (embed the query → vector search → prepend the top matches as context) before the adapter call. No change to how user keys are handled.
+- **Storage option already on hand:** Supabase Postgres supports `pgvector` — a natural place for the embeddings table (RLS-scoped like everything else), avoiding a new external vector DB.
+- **Security carries over:** the same server-authoritative, secrets-server-side, SSRF-guarded rules apply; treat retrieved dataset content as untrusted input to the model (prompt-injection surface — keep the assistant read-only, per the retracted-scope note in PROGRESS.md §1).
+
+---
+
 ## Open product decisions (surface to the owner — do NOT decide unilaterally)
 
 | Decision | Context | Where noted |
