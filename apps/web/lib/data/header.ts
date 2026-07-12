@@ -24,7 +24,7 @@ export async function getHeader(): Promise<HeaderData | null> {
     .select("lifetime_points, pos_streak, best_streak")
     .eq("id", user.id)
     .single();
-  const pts = profile?.lifetime_points ?? 3315;
+  const pts = profile?.lifetime_points ?? 0;
   return {
     email: user.email ?? "",
     lifetimePoints: pts,
