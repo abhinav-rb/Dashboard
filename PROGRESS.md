@@ -3,6 +3,9 @@
 > **Read this first when resuming in a new chat**, then [BUILD_PLAN.md](BUILD_PLAN.md) (the plan)
 > and [the spec](design_handoff_daily_dashboard/spec/points-ranking-system.md) (§10 = as-built).
 > Last updated: 2026-07-06.
+>
+> **▶ 2026-07-12: All remaining work to a finished V1 is now step-by-step in
+> [V1_COMPLETION_PLAN.md](V1_COMPLETION_PLAN.md) — follow that document.**
 
 ---
 
