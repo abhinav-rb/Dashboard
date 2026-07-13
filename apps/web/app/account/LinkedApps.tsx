@@ -1,18 +1,23 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { color } from "@dashboard/ui";
 import type { SourceStatus } from "@/lib/data/integrations";
-import { connectCanvas, disconnectSource, syncCanvas, type IntegrationState } from "@/lib/actions/integrations";
+import { connectCanvas, disconnectSource, syncCanvas, syncGoogleCalendar, type IntegrationState } from "@/lib/actions/integrations";
 
 const mono = "var(--font-mono)";
 const disp = "var(--font-display)";
 
 export function LinkedApps({ sources }: { sources: SourceStatus[] }) {
   const canvas = sources.find((s) => s.provider === "canvas");
+  const gcal = sources.find((s) => s.provider === "google-calendar");
+  const router = useRouter();
   const [state, action, pending] = useActionState<IntegrationState, FormData>(connectCanvas, {});
   const [, startTransition] = useTransition();
   const [syncMsg, setSyncMsg] = useState("");
+  const [gMsg, setGMsg] = useState("");
+  const popupRef = useRef<Window | null>(null);
 
   const doSync = () =>
     startTransition(async () => {
@@ -24,11 +29,81 @@ export function LinkedApps({ sources }: { sources: SourceStatus[] }) {
       }
     });
 
+  const doGoogleSync = () =>
+    startTransition(async () => {
+      try {
+        const r = await syncGoogleCalendar();
+        setGMsg(`Imported ${r.count} event(s) → today's schedule.`);
+      } catch (e) {
+        setGMsg((e as Error).message);
+      }
+    });
+
+  // Open Google's consent in a centered popup; refresh when it reports back or closes.
+  const connectGoogle = () => {
+    const w = 500;
+    const h = 640;
+    const left = window.screenX + Math.max(0, (window.outerWidth - w) / 2);
+    const top = window.screenY + Math.max(0, (window.outerHeight - h) / 2);
+    popupRef.current = window.open(
+      "/api/integrations/google/start",
+      "google-oauth",
+      `width=${w},height=${h},left=${left},top=${top}`,
+    );
+    setGMsg("");
+  };
+
+  // Listen for the popup's completion message + poll for it closing (fallback).
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin) return; // only trust our own origin
+      if (e.data?.source === "google-oauth") {
+        if (e.data.status === "connected") router.refresh();
+        else if (e.data.status === "error") setGMsg("Linking was cancelled or failed. Try again.");
+      }
+    };
+    window.addEventListener("message", onMessage);
+    const poll = setInterval(() => {
+      if (popupRef.current && popupRef.current.closed) {
+        popupRef.current = null;
+        router.refresh();
+      }
+    }, 800);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      clearInterval(poll);
+    };
+  }, [router]);
+
   return (
     <div style={{ border: `1px solid ${color.line}`, background: color.panel, padding: 16 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
         <span style={{ width: 6, height: 6, background: color.grn, boxShadow: `0 0 8px ${color.grn}` }} />
         <span style={{ font: `700 11px/1 ${mono}`, letterSpacing: ".2em", color: color.grn }}>LINKED APPS</span>
+      </div>
+
+      {/* Google Calendar */}
+      <div style={{ borderTop: "1px solid rgba(95,175,255,.07)", padding: "12px 0" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+          <span style={{ font: `600 13px/1 ${disp}`, color: color.text }}>Google Calendar</span>
+          <span style={{ font: `600 8px/1 ${mono}`, letterSpacing: ".1em", color: gcal ? color.grn : color.faint, border: `1px solid ${(gcal ? color.grn : color.faint)}66`, padding: "2px 6px" }}>{gcal ? "CONNECTED" : "OFF"}</span>
+        </div>
+        {gcal ? (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+            <span style={{ font: `500 10px/1 ${mono}`, color: color.dim }}>{String((gcal.meta as { email?: string }).email ?? "connected")}</span>
+            <span style={{ flex: 1 }} />
+            <button onClick={doGoogleSync} style={{ background: "rgba(95,208,255,.12)", border: `1px solid ${color.cy}66`, color: color.cy, font: `700 9px/1 ${mono}`, letterSpacing: ".12em", padding: "7px 10px", cursor: "pointer" }}>SYNC TODAY</button>
+            <button onClick={() => startTransition(() => disconnectSource("google-calendar"))} style={{ background: "transparent", border: `1px solid ${color.red}55`, color: color.red, font: `700 9px/1 ${mono}`, letterSpacing: ".12em", padding: "7px 10px", cursor: "pointer" }}>DISCONNECT</button>
+            {gMsg && <div style={{ width: "100%", font: `500 10px/1.4 ${mono}`, color: color.dim, marginTop: 4 }}>{gMsg}</div>}
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+            <span style={{ font: `500 10px/1.4 ${mono}`, color: color.dim }}>Link your Google account to pull today&apos;s events into your schedule.</span>
+            <span style={{ flex: 1 }} />
+            <button onClick={connectGoogle} style={{ background: "rgba(180,140,255,.12)", border: `1px solid ${color.vi}`, color: color.vi, font: `700 9px/1 ${mono}`, letterSpacing: ".12em", padding: "7px 12px", cursor: "pointer" }}>CONNECT</button>
+            {gMsg && <div style={{ width: "100%", font: `500 10px/1.4 ${mono}`, color: color.red }}>{gMsg}</div>}
+          </div>
+        )}
       </div>
 
       {/* Canvas */}
@@ -55,20 +130,15 @@ export function LinkedApps({ sources }: { sources: SourceStatus[] }) {
         )}
       </div>
 
-      {/* Google Calendar / Health — OAuth setup required */}
-      {[
-        ["Google Calendar", "Pull events into your schedule + AI day-planning."],
-        ["Apple / Google Health", "Sync steps, sleep, and nutrition into HEALTH."],
-      ].map(([name, note]) => (
-        <div key={name} style={{ borderTop: "1px solid rgba(95,175,255,.07)", padding: "12px 0", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <div>
-            <div style={{ font: `600 13px/1 ${disp}`, color: color.text }}>{name}</div>
-            <div style={{ font: `500 10px/1.4 ${mono}`, color: color.dim, marginTop: 3 }}>{note}</div>
-          </div>
-          <span style={{ flex: 1 }} />
-          <span style={{ font: `600 9px/1 ${mono}`, letterSpacing: ".1em", color: color.amber, border: `1px solid ${color.amber}55`, padding: "5px 8px" }}>OAUTH SETUP REQUIRED</span>
+      {/* Health — OAuth setup pending (Step 5) */}
+      <div style={{ borderTop: "1px solid rgba(95,175,255,.07)", padding: "12px 0", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <div>
+          <div style={{ font: `600 13px/1 ${disp}`, color: color.text }}>Apple / Google Health</div>
+          <div style={{ font: `500 10px/1.4 ${mono}`, color: color.dim, marginTop: 3 }}>Sync steps, sleep, and nutrition into HEALTH.</div>
         </div>
-      ))}
+        <span style={{ flex: 1 }} />
+        <span style={{ font: `600 9px/1 ${mono}`, letterSpacing: ".1em", color: color.amber, border: `1px solid ${color.amber}55`, padding: "5px 8px" }}>COMING SOON</span>
+      </div>
     </div>
   );
 }
