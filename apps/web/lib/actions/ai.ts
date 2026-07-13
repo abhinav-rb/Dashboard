@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { aiCredentialInput } from "@/lib/security/validate";
 import { encryptSecret } from "@/lib/crypto";
+import { verifyCredential } from "@/lib/ai/adapters";
 
 /**
  * BYOK credential management (P7). The encrypted key is written with the admin
@@ -35,6 +36,21 @@ export async function connectAI(_prev: AiConnectState, formData: FormData): Prom
   }
 
   const userId = await requireUser();
+
+  // Validate the key with a real (cheap) call BEFORE storing it, so we never
+  // save an unusable credential. The key is redacted from any error we surface.
+  try {
+    await verifyCredential({
+      provider: parsed.data.provider,
+      model: parsed.data.model,
+      apiKey: parsed.data.apiKey,
+      baseUrl: parsed.data.baseUrl ?? null,
+    });
+  } catch (e) {
+    const detail = (e as Error).message.split(parsed.data.apiKey).join("***");
+    return { error: `Could not verify credentials — ${detail}` };
+  }
+
   const admin = createAdminClient();
   await admin.from("ai_credentials").upsert(
     {
