@@ -1,4 +1,4 @@
-# Points & Ranking System — Daily Dashboard
+# Points & Ranking System — SynapseOS
 
 > Companion spec to PRD Section 6.8 (Ranked / Points System) and 6.11 (AI goal appraisal).
 > Status: Draft v0.2 — numbers below are concrete defaults, not final.

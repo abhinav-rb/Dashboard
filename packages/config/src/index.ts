@@ -1,5 +1,5 @@
 /**
- * Tunable constants for the Daily Dashboard ranked-points system.
+ * Tunable constants for the SynapseOS ranked-points system.
  *
  * Every "magic number" from the design handoff lives here so the mechanic can be
  * retuned without touching engine logic. Values mirror the authoritative spec:

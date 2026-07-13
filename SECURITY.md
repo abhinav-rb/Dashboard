@@ -1,4 +1,4 @@
-# Security Guide & Handoff — Daily Dashboard
+# Security Guide & Handoff — SynapseOS
 
 > For everyone building this app. Read this before writing code that touches auth,
 > user data, secrets, external services, or the AI. Last updated: 2026-07-09 (P9 pass).
@@ -277,6 +277,33 @@ All items in §9b were worked through. Status per finding:
 - Re-run the multi-agent adversarial audit and rotate the exposed `service_role` key (§11).
 
 ---
+
+## 9d. Google Calendar OAuth review (Step 4) — multi-agent, all findings fixed
+
+A 6-lens adversarial review (each finding double-verified) ran over the new
+per-user Google Calendar OAuth connector (`lib/integrations/google*.ts`,
+`app/api/integrations/google/{start,callback}`, the popup closer, sync action,
+LinkedApps popup). The four hardest lenses — **session-binding, SSRF, token
+handling, open-redirect/popup** — came back clean (tokens bound to the session
+user; every outbound fetch uses `assertPublicUrl` + `redirect:"error"`; tokens
+encrypted at rest and never sent to the client; popup `postMessage` pinned to the
+app origin on both ends). Four **low**-severity findings were confirmed and fixed:
+
+- **OAuth `state` not bound to the user (account-linking CSRF under cookie
+  injection).** State is now HMAC-signed to the session user (`lib/integrations/
+  oauth-state.ts`) and re-verified against `getUser().id` in the callback, so an
+  injected/attacker-minted state for a different account is rejected. The
+  single-use `g_oauth_state` cookie is now cleared on **every** callback exit path.
+- **Event ending at next-day midnight** collapsed to a 30-min stub → now clamps to
+  24:00.
+- **Overnight events that started the previous day** were placed at the wrong time
+  → the mapper now anchors the in-day portion (previous-day start → 00:00).
+- **Swallowed Supabase write errors** (false "connected"; non-idempotent re-sync)
+  → the callback upsert and the sync delete/insert now check `{ error }`.
+
+Not adopted (noted): PKCE on the code exchange — defense-in-depth beyond the
+user-bound state, which already closes the CSRF; add if the flow ever moves to a
+public client. Tests cover the state binding and all event-mapping edge cases.
 
 ## 10. What will likely cause vulnerabilities later (watch these)
 

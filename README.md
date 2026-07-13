@@ -1,4 +1,4 @@
-# Daily Dashboard — "Home Base"
+# SynapseOS — "Home Base"
 
 A personal productivity app built around a single, glanceable **home base** screen that shows everything that matters for *today*: habits, tasks, schedule, health metrics, and a journaling prompt — unified by a visual **Day's Progress** meter.
 
@@ -10,11 +10,11 @@ A personal productivity app built around a single, glanceable **home base** scre
 
 ## Why
 
-Tracking daily progress today means jumping between a habit tracker, a to-do list, a calendar, a health app, and a journal. The information lives in different places, so there's no single answer to *"how is my day going?"* Daily Dashboard pulls it all into one view so you can see, in a few seconds, how your day is going and what's left to do.
+Tracking daily progress today means jumping between a habit tracker, a to-do list, a calendar, a health app, and a journal. The information lives in different places, so there's no single answer to *"how is my day going?"* SynapseOS pulls it all into one view so you can see, in a few seconds, how your day is going and what's left to do.
 
 ## What it does
 
-- **Daily Dashboard** — one glanceable home screen for the whole day.
+- **SynapseOS** — one glanceable home screen for the whole day.
 - **Daily Habits** — a recurring checklist that feeds the progress meter.
 - **Today's Tasks** — one-off tasks for the current day.
 - **Tentative Schedule** — a lightweight, day-focused plan, with items linkable to longer-term **goals**.
