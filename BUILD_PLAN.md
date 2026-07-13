@@ -1,4 +1,4 @@
-# Daily Dashboard — Production Build Plan
+# SynapseOS — Production Build Plan
 
 > **▶ Resuming in a new chat? Read [PROGRESS.md](PROGRESS.md) first** — it has the live
 > build status (P0 + P1 done), how to run/verify, and what's next. This file is the plan.
@@ -6,7 +6,7 @@
 > Status: Planning v1 · Building (P1 complete) · Last updated: 2026-07-06
 > Companion to [PRD.md](PRD.md), [points-ranking-system.md](design_handoff_daily_dashboard/spec/points-ranking-system.md), and the [design handoff](design_handoff_daily_dashboard/README.md).
 >
-> This document is the bridge from the **design-reference prototype** to a **production, multi-user, cloud-backed application**. The prototype (`Daily Dashboard.dc.html` + `support.js`) is a look/behavior reference only — its markup and runtime are **not** shipped. We recreate the UI idiomatically and port the scoring engine faithfully.
+> This document is the bridge from the **design-reference prototype** to a **production, multi-user, cloud-backed application**. The prototype (`SynapseOS.dc.html` + `support.js`) is a look/behavior reference only — its markup and runtime are **not** shipped. We recreate the UI idiomatically and port the scoring engine faithfully.
 
 ---
 

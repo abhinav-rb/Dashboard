@@ -232,9 +232,9 @@ Everything below is for **the owner (Abhi)** to do by hand — agents can't (or 
 
 One Google Cloud setup covers all three Google features. ~15 minutes.
 
-1. Go to https://console.cloud.google.com → project dropdown (top-left) → **New Project** → name it `daily-dashboard` → Create, and make sure it's selected.
+1. Go to https://console.cloud.google.com → project dropdown (top-left) → **New Project** → name it `synapseos` → Create, and make sure it's selected.
 2. **Enable the APIs:** menu ☰ → *APIs & Services* → *Library* → search **"Google Calendar API"** → Enable. Then search **"Google Health"** and enable the Google Health API the same way. (If the agent implementing Step 5 tells you the API has a different exact name, enable the one they name.)
-3. **Consent screen:** *APIs & Services* → *OAuth consent screen* → User type **External** → fill only the required fields (app name `Daily Dashboard`, your email twice) → Save. Under **Test users**, add your own Gmail — while the app is in "Testing" mode only test users can sign in, which is perfect for a personal V1 (no Google review needed).
+3. **Consent screen:** *APIs & Services* → *OAuth consent screen* → User type **External** → fill only the required fields (app name `SynapseOS`, your email twice) → Save. Under **Test users**, add your own Gmail — while the app is in "Testing" mode only test users can sign in, which is perfect for a personal V1 (no Google review needed).
 4. **Scopes:** on the consent screen's *Scopes* step, add: `.../auth/calendar.readonly` plus the read-only Google Health scopes the Step-5 agent asks for (they'll give you the exact strings after verifying the docs). You can come back and add scopes later.
 5. **Create the client:** *APIs & Services* → *Credentials* → *Create Credentials* → **OAuth client ID** → type **Web application** → name it `dashboard-web`. Add ALL of these **Authorized redirect URIs** (you can add the production ones later when Step 8 gives you the URL):
    - `https://damrqhtagaacygolqrly.supabase.co/auth/v1/callback`  ← Google sign-in

@@ -4,7 +4,7 @@ import { color } from "@dashboard/ui";
 import { signIn, signInWithGoogle } from "@/lib/auth/actions";
 import { AuthForm } from "./AuthForm";
 
-export const metadata: Metadata = { title: "Sign in — Daily Dashboard" };
+export const metadata: Metadata = { title: "Sign in — SynapseOS" };
 
 export default function LoginPage() {
   return (
@@ -36,7 +36,7 @@ export default function LoginPage() {
             margin: "0 0 4px",
           }}
         >
-          OPERATIVE CONSOLE
+          SYNAPSE OS
         </h1>
         <p
           style={{
@@ -47,7 +47,7 @@ export default function LoginPage() {
             margin: "0 0 22px",
           }}
         >
-          SIGN IN TO CONTINUE
+OPERATIVE CONSOLE · SIGN IN
         </p>
 
         <AuthForm submit={signIn} google={signInWithGoogle} cta="SIGN IN ▸" />

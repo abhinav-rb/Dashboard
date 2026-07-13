@@ -4,7 +4,7 @@ import { color } from "@dashboard/ui";
 import { signUp, signInWithGoogle } from "@/lib/auth/actions";
 import { AuthForm } from "../login/AuthForm";
 
-export const metadata: Metadata = { title: "Create account — Daily Dashboard" };
+export const metadata: Metadata = { title: "Create account — SynapseOS" };
 
 export default function SignupPage() {
   return (
@@ -36,7 +36,7 @@ export default function SignupPage() {
             margin: "0 0 4px",
           }}
         >
-          NEW OPERATIVE
+          SYNAPSE OS
         </h1>
         <p
           style={{
@@ -47,7 +47,7 @@ export default function SignupPage() {
             margin: "0 0 22px",
           }}
         >
-          CREATE YOUR ACCOUNT
+OPERATIVE CONSOLE · NEW OPERATIVE
         </p>
 
         <AuthForm submit={signUp} google={signInWithGoogle} cta="CREATE ACCOUNT ▸" />
