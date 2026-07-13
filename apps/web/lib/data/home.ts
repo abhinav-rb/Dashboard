@@ -115,7 +115,7 @@ export async function getHomeData(dateArg?: string): Promise<HomeData | null> {
     negStreakPrev: profile?.neg_streak ?? 0,
     bestStreak: profile?.best_streak ?? 0,
   };
-  const lifetimePoints = profile?.lifetime_points ?? 3315;
+  const lifetimePoints = profile?.lifetime_points ?? 0;
   const s = score({ habits, tasks, streak });
 
   return {
