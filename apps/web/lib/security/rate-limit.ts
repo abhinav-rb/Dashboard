@@ -33,6 +33,8 @@ export const RULES = {
   api: { limit: 60, windowMs: 60_000 } satisfies RateLimitRule,
   /** Plain page loads. */
   pages: { limit: 300, windowMs: 60_000 } satisfies RateLimitRule,
+  /** BYOK assistant proxy — per user, not per IP (see limitByKey). */
+  ai: { limit: 20, windowMs: 60_000 } satisfies RateLimitRule,
 } as const;
 
 interface WindowEntry {
@@ -135,6 +137,15 @@ export function ruleForPath(pathname: string, method: string): keyof typeof RULE
   if (isAuthPath && method !== "GET") return "auth";
   if (p.startsWith("/api/") || method !== "GET") return "api";
   return "pages";
+}
+
+/**
+ * Rate-limit against an arbitrary caller-supplied key (e.g. a user id) rather
+ * than the request IP. Used by the assistant proxy so limits follow the account,
+ * not the network. Shares the same in-memory store (swap for KV before scale).
+ */
+export function limitByKey(key: string, rule: RateLimitRule, now: number = Date.now()): RateLimitResult {
+  return store.hit(key, rule, now);
 }
 
 export function checkRateLimit(
