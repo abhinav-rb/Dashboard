@@ -1,6 +1,6 @@
-# Product Requirements Document — Daily Dashboard
+# Product Requirements Document — SynapseOS
 
-> Working title: **Daily Dashboard** — "Home Base" (a "glorified notes app")
+> Working title: **SynapseOS** — "Home Base" (a "glorified notes app")
 > Status: Draft v0.2
 > Last updated: June 30, 2026
 > Author: [Your name]
@@ -9,7 +9,7 @@
 
 ## 1. Overview
 
-Daily Dashboard is a personal productivity app built around a single, glanceable **home base** screen that shows everything that matters for *today*: habits, tasks, schedule, health metrics, and a journaling prompt — unified by a visual "Day's Progress" meter.
+SynapseOS is a personal productivity app built around a single, glanceable **home base** screen that shows everything that matters for *today*: habits, tasks, schedule, health metrics, and a journaling prompt — unified by a visual "Day's Progress" meter.
 
 The core idea is that existing notes apps scatter this information across separate lists, files, and tools. This product pulls it into one dashboard so the user can see, in a few seconds, how their day is going and what's left to do.
 
@@ -69,7 +69,7 @@ The desktop build should keep platform-specific code separated from the core dat
 
 ## 6. Core Features
 
-### 6.1 Daily Dashboard (the home screen)
+### 6.1 SynapseOS (the home screen)
 
 The central screen. Shows the current **date** as a header and organizes the day into clear regions (see Section 7 for layout). It is the first thing the user sees on open.
 

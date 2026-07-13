@@ -1,4 +1,4 @@
-# Security Guide & Handoff — Daily Dashboard
+# Security Guide & Handoff — SynapseOS
 
 > For everyone building this app. Read this before writing code that touches auth,
 > user data, secrets, external services, or the AI. Last updated: 2026-07-09 (P9 pass).

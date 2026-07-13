@@ -1,5 +1,5 @@
 /**
- * Shared domain types for the Daily Dashboard.
+ * Shared domain types for the SynapseOS.
  *
  * These mirror the shapes used by the design-reference prototype's `Component`
  * state so the ported engine stays 1:1 with the spec, while being framework- and

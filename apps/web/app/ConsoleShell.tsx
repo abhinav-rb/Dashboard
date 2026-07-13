@@ -39,8 +39,8 @@ export async function ConsoleShell({ active, children }: { active: string; child
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div style={{ width: 24, height: 28, border: `2px solid ${color.cy}`, borderBottom: "none", clipPath: "polygon(0 0,100% 0,100% 64%,50% 100%,0 64%)", boxShadow: `0 0 12px ${color.cy}80` }} />
             <div>
-              <div style={{ font: `700 16px/1 ${disp}`, letterSpacing: ".26em", color: color.text }}>OPERATIVE&nbsp;CONSOLE</div>
-              <div style={{ font: `500 9px/1 ${mono}`, letterSpacing: ".24em", color: color.dim, marginTop: 4 }}>DAILY OPERATIONS CONSOLE</div>
+              <div style={{ font: `700 16px/1 ${disp}`, letterSpacing: ".26em", color: color.text }}>SYNAPSE&nbsp;OS</div>
+              <div style={{ font: `500 9px/1 ${mono}`, letterSpacing: ".24em", color: color.dim, marginTop: 4 }}>OPERATIVE CONSOLE</div>
             </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>

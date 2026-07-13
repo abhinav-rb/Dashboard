@@ -1,8 +1,8 @@
 {
-  "name": "daily-dashboard",
+  "name": "synapseos",
   "version": "0.0.0",
   "private": true,
-  "description": "Daily Dashboard — Operative Console. Monorepo root.",
+  "description": "SynapseOS — Operative Console. Monorepo root.",
   "workspaces": [
     "apps/*",
     "packages/*"

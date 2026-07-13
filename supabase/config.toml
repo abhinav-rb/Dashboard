@@ -2,7 +2,7 @@
 # Full local stack requires Docker + `supabase start`; the schema below is
 # authored as migration files now and applied/hardened in P2 and the P9 audit.
 
-project_id = "daily-dashboard"
+project_id = "synapseos"
 
 [db]
 major_version = 15
