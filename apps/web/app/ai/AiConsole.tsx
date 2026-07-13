@@ -13,7 +13,12 @@ const PROVIDERS = [
   ["gemini", "Google Gemini"],
   ["openai-compatible", "OpenAI-compatible (custom)"],
 ] as const;
-const QUICK = ["Plan my day", "Summarize this week", "Appraise a goal", "Where am I slipping?"];
+const QUICK = [
+  { label: "Plan my day", action: "plan-day" },
+  { label: "Summarize this week", action: "summarize-week" },
+  { label: "Appraise a goal", action: "appraise-goal" },
+  { label: "Where am I slipping?", action: "where-slipping" },
+] as const;
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -24,7 +29,7 @@ export function AiConsole({ status }: { status: AiStatus }) {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const send = async (content: string) => {
+  const send = async (content: string, action?: string) => {
     const c = content.trim();
     if (!c || busy) return;
     const next: Msg[] = [...messages, { role: "user", content: c }];
@@ -35,10 +40,26 @@ export function AiConsole({ status }: { status: AiStatus }) {
       const res = await fetch("/api/assistant", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: next }),
+        body: JSON.stringify({ messages: next, ...(action ? { action } : {}) }),
       });
-      const data = await res.json();
-      setMessages((m) => [...m, { role: "assistant", content: data.reply ?? data.message ?? data.error ?? "…" }]);
+
+      // Errors come back as JSON with a non-2xx status; success streams plain text.
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => ({}));
+        setMessages((m) => [...m, { role: "assistant", content: data.message ?? data.error ?? "Request failed." }]);
+        return;
+      }
+
+      // Append an empty assistant message, then fill it as chunks stream in.
+      setMessages((m) => [...m, { role: "assistant", content: "" }]);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        if (chunk) setMessages((m) => m.map((msg, i) => (i === m.length - 1 ? { ...msg, content: msg.content + chunk } : msg)));
+      }
     } catch {
       setMessages((m) => [...m, { role: "assistant", content: "Request failed." }]);
     } finally {
@@ -66,7 +87,7 @@ export function AiConsole({ status }: { status: AiStatus }) {
         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 10, overflowY: "auto", padding: "6px 2px" }}>
           {messages.length === 0 && (
             <div style={{ font: `500 12px/1.6 ${mono}`, color: color.faint }}>
-              {status.connected ? "Ask anything, or try a quick action below. (Capability prompts are stubbed for now.)" : "Connect your AI provider on the right to start."}
+              {status.connected ? "Ask anything, or try a quick action below — grounded in your real habits, tasks, and history." : "Connect your AI provider on the right to start."}
             </div>
           )}
           {messages.map((m, i) => (
@@ -79,7 +100,7 @@ export function AiConsole({ status }: { status: AiStatus }) {
 
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           {QUICK.map((q) => (
-            <button key={q} onClick={() => send(q)} disabled={!status.connected || busy} style={{ font: `600 9px/1 ${mono}`, letterSpacing: ".08em", padding: "6px 9px", cursor: status.connected ? "pointer" : "not-allowed", border: `1px solid ${color.line}`, background: "transparent", color: color.dim, opacity: status.connected ? 1 : 0.5 }}>{q}</button>
+            <button key={q.action} onClick={() => send(q.label, q.action)} disabled={!status.connected || busy} style={{ font: `600 9px/1 ${mono}`, letterSpacing: ".08em", padding: "6px 9px", cursor: status.connected ? "pointer" : "not-allowed", border: `1px solid ${color.line}`, background: "transparent", color: color.dim, opacity: status.connected ? 1 : 0.5 }}>{q.label}</button>
           ))}
         </div>
         <div style={{ display: "flex", gap: 6 }}>
