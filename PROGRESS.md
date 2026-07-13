@@ -1,4 +1,4 @@
-# Daily Dashboard — Build Progress & Resume Guide
+# SynapseOS — Build Progress & Resume Guide
 
 > **Read this first when resuming in a new chat**, then [BUILD_PLAN.md](BUILD_PLAN.md) (the plan)
 > and [the spec](design_handoff_daily_dashboard/spec/points-ranking-system.md) (§10 = as-built).

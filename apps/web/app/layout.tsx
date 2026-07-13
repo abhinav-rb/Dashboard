@@ -3,9 +3,9 @@ import { headers } from "next/headers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Daily Dashboard — Operative Console",
+  title: "SynapseOS — Operative Console",
   description:
-    "A tactical HUD console for daily habits, tasks, health, journaling, and a ranked points system.",
+    "SynapseOS — a tactical HUD console for daily habits, tasks, health, journaling, and a ranked points system.",
 };
 
 export default async function RootLayout({
