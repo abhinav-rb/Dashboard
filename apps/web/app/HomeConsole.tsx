@@ -219,8 +219,9 @@ export function HomeConsole({ data }: { data: HomeData }) {
           </div>
         </div>
 
-        {/* DATE STRIP */}
-        <div style={{ position: "relative", zIndex: 2, display: "flex", alignItems: "center", gap: 26, flexWrap: "wrap", padding: "12px 2px 14px" }}>
+        {/* DATE STRIP — lifted above the later same-z-index sections while the
+            calendar dropdown is open, so it doesn't render underneath them. */}
+        <div style={{ position: "relative", zIndex: calOpen ? 50 : 2, display: "flex", alignItems: "center", gap: 26, flexWrap: "wrap", padding: "12px 2px 14px" }}>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 12 }}>
             <span style={{ font: `700 66px/.8 ${disp}`, letterSpacing: "-.02em", color: color.text, textShadow: `0 0 24px ${color.cy}40` }}>{dd}</span>
             <div style={{ paddingBottom: 4, position: "relative" }}>
