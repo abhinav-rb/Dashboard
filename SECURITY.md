@@ -305,6 +305,25 @@ Not adopted (noted): PKCE on the code exchange — defense-in-depth beyond the
 user-bound state, which already closes the CSRF; add if the flow ever moves to a
 public client. Tests cover the state binding and all event-mapping edge cases.
 
+## 9e. Google Health connector review (Step 5) — security clean, 3 correctness fixes
+
+A 4-lens adversarial review (double-verified) ran over the new Google Health
+connector (`lib/integrations/google-health.ts`, the `google-health` OAuth routes,
+LinkedApps/ConsoleShell changes). The **two security lenses — CSRF/session-binding
+parity and cross-provider isolation — came back clean**: the Health flow matches the
+reviewed Calendar flow (HMAC user-bound state, path-scoped `gh_oauth_state` cookie,
+provider-scoped `connected_sources` writes, `redirect_uri`-bound code redemption,
+tokens encrypted + never client-exposed, all fetches via `assertPublicUrl` +
+`redirect:"error"`). Three **correctness/reliability** findings were fixed:
+
+- **Sleep mis-attributed to the bedtime day** (med) → `readSleepHours` now attributes
+  a night to the **wake day** (queries the prior evening, keeps sessions that *end* on
+  the target day) — matching how Fitbit/Pixel report sleep.
+- **Swallowed errors → false "connected"** (low) → if every metric fetch fails (revoked
+  token / outage), the sync now throws instead of stamping `connected`/`last_sync`.
+- **Shared popup closer misattributed Health errors to the Calendar row** (low) → the
+  closer now carries a `provider` discriminator so errors surface on the right row.
+
 ## 10. What will likely cause vulnerabilities later (watch these)
 
 - **The AI agent** doing actions on the user's behalf — prompt injection could make

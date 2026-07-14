@@ -1,15 +1,16 @@
 import { color } from "@dashboard/ui";
 import { signOut } from "@/lib/auth/actions";
 import { getHeader } from "@/lib/data/header";
+import { getSources } from "@/lib/data/integrations";
 import { TabStrip } from "./TabStrip";
 
 const mono = "var(--font-mono)";
 const disp = "var(--font-display)";
 
-const conn: [string, string][] = [
-  ["G-CAL", color.faint],
-  ["HEALTH", color.faint],
-  ["CANVAS", color.faint],
+const DOTS: [string, string][] = [
+  ["G-CAL", "google-calendar"],
+  ["HEALTH", "google-health"],
+  ["CANVAS", "canvas"],
 ];
 
 /**
@@ -18,7 +19,9 @@ const conn: [string, string][] = [
  * same TabStrip. Server component — loads the lightweight header state.
  */
 export async function ConsoleShell({ active, children }: { active: string; children: React.ReactNode }) {
-  const h = await getHeader();
+  const [h, sources] = await Promise.all([getHeader(), getSources()]);
+  const connected = new Set(sources.filter((s) => s.status === "connected").map((s) => s.provider));
+  const conn: [string, string][] = DOTS.map(([label, provider]) => [label, connected.has(provider) ? color.grn : color.faint]);
   return (
     <main style={{ minHeight: "100vh", background: color.bg, padding: "28px clamp(12px,3vw,56px)" }}>
       <div

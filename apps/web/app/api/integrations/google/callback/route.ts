@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const { origin, searchParams } = new URL(request.url);
   // Always clear the single-use state cookie on every exit path.
   const done = (status: string, reason?: string) => {
-    const res = NextResponse.redirect(`${origin}/auth/google-linked?status=${status}${reason ? `&reason=${reason}` : ""}`);
+    const res = NextResponse.redirect(`${origin}/auth/google-linked?status=${status}&provider=google-calendar${reason ? `&reason=${reason}` : ""}`);
     res.cookies.set("g_oauth_state", "", { path: "/api/integrations/google", maxAge: 0 });
     return res;
   };

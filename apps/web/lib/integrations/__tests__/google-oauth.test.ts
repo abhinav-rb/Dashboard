@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildConsentUrl, decodeIdTokenEmail, dayRangeIso, mapEventToScheduleItem, GOOGLE_SCOPES } from "../google-oauth";
+import { buildConsentUrl, decodeIdTokenEmail, dayRangeIso, mapEventToScheduleItem, GOOGLE_SCOPES, GOOGLE_HEALTH_SCOPES } from "../google-oauth";
 
 describe("buildConsentUrl", () => {
   it("includes the required OAuth params", () => {
@@ -12,6 +12,14 @@ describe("buildConsentUrl", () => {
     expect(u.searchParams.get("prompt")).toBe("consent");
     expect(u.searchParams.get("state")).toBe("xyz");
     expect(u.searchParams.get("scope")).toBe(GOOGLE_SCOPES.join(" "));
+  });
+
+  it("uses the Google Health scopes when provided", () => {
+    const u = new URL(buildConsentUrl({ clientId: "c", redirectUri: "https://app.example.com/api/integrations/google-health/callback", state: "s", scopes: GOOGLE_HEALTH_SCOPES }));
+    expect(u.searchParams.get("scope")).toBe(GOOGLE_HEALTH_SCOPES.join(" "));
+    expect(u.searchParams.get("scope")).toContain("googlehealth.activity_and_fitness.readonly");
+    expect(u.searchParams.get("scope")).toContain("googlehealth.sleep.readonly");
+    expect(u.searchParams.get("access_type")).toBe("offline");
   });
 });
 

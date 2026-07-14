@@ -12,17 +12,16 @@ export default function GoogleLinked() {
   const [msg, setMsg] = useState("Finishing…");
 
   useEffect(() => {
-    const status = new URLSearchParams(window.location.search).get("status") ?? "error";
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get("status") ?? "error";
+    const provider = params.get("provider") ?? "";
+    const label = provider === "google-health" ? "Google Health" : provider === "google-calendar" ? "Google Calendar" : "Your Google account";
     try {
-      window.opener?.postMessage({ source: "google-oauth", status }, window.location.origin);
+      window.opener?.postMessage({ source: "google-oauth", status, provider }, window.location.origin);
     } catch {
       /* opener gone — the poller on the Account page will still refresh */
     }
-    setMsg(
-      status === "connected"
-        ? "Google Calendar linked. You can close this window."
-        : "Couldn't link Google Calendar. You can close this window.",
-    );
+    setMsg(status === "connected" ? `${label} linked. You can close this window.` : `Couldn't link ${label}. You can close this window.`);
     const t = setTimeout(() => {
       try {
         window.close();

@@ -8,6 +8,7 @@ import { encryptSecret, decryptSecret } from "@/lib/crypto";
 import { assertSafeBaseUrl } from "@/lib/security/validate";
 import { syncCanvasTodo } from "@/lib/integrations/canvas";
 import { syncGoogleCalendarForUser, SYNC_DAYS } from "@/lib/integrations/gcal-sync";
+import { syncGoogleHealthForUser } from "@/lib/integrations/google-health";
 import { todayKey } from "@/lib/data/home";
 
 async function requireUser() {
@@ -110,6 +111,21 @@ export async function syncGoogleCalendar(): Promise<{ count: number }> {
   const { data: profile } = await admin.from("profiles").select("timezone").eq("id", userId).single();
   const r = await syncGoogleCalendarForUser(admin, userId, profile?.timezone ?? "UTC", SYNC_DAYS);
   revalidatePath("/");
+  revalidatePath("/account");
+  return r;
+}
+
+/**
+ * Manual "SYNC" — pulls today's Google Health metrics (steps/sleep/calories from
+ * a Fitbit or Pixel Watch) into health_metrics. Manual entries take precedence.
+ * Returns which fields were written.
+ */
+export async function syncGoogleHealth(): Promise<{ fields: string[] }> {
+  const userId = await requireUser();
+  const admin = createAdminClient();
+  const { data: profile } = await admin.from("profiles").select("timezone").eq("id", userId).single();
+  const r = await syncGoogleHealthForUser(admin, userId, profile?.timezone ?? "UTC");
+  revalidatePath("/health");
   revalidatePath("/account");
   return r;
 }
