@@ -97,20 +97,46 @@ async function readSleepHours(token: string, day: string, timeZone: string): Pro
   return mins > 0 ? Math.round((mins / 60) * 10) / 10 : null;
 }
 
-/** Active calories — best-effort energy extraction; skipped if the field isn't found. */
-async function readCalories(token: string, min: string, max: string): Promise<number | null> {
-  const pts = await fetchDataPoints(token, "active-energy-burned", min, max);
-  let cal = 0;
-  let found = false;
+// Nutrition (food intake) — calories consumed + macros. Sourced from Google Health
+// nutrition, which is where a linked MyFitnessPal / food log lands. Our `calories`
+// field is intake (target ~2000), so it comes from here, not active-energy-burned.
+//
+// The nutrition dataType id, filter field, and payload field names are BEST-EFFORT
+// (Google's per-type reference wasn't fully confirmable). Extraction is defensive
+// and the whole reader skips on any error, so macros simply stay manual if the shape
+// differs — confirm against one live response after linking MyFitnessPal.
+const NUTRIENT_KEYS: [string, string[]][] = [
+  ["calories", ["calories", "energy", "caloriesConsumed", "kilocalories", "kcal"]],
+  ["protein", ["protein"]],
+  ["carbs", ["carbohydrates", "carbs", "carbohydrate", "totalCarbohydrate"]],
+  ["fat", ["fat", "totalFat", "totalLipid"]],
+  ["fiber", ["fiber", "dietaryFiber"]],
+];
+
+/** Pull a numeric nutrient from a payload, handling `n` and `{value:n}` shapes. */
+function nutrientValue(p: Record<string, unknown>, keys: string[]): number | null {
+  for (const k of keys) {
+    const raw = p[k];
+    const v = typeof raw === "object" && raw ? Number((raw as { value?: unknown }).value) : Number(raw);
+    if (!Number.isNaN(v)) return v;
+  }
+  return null;
+}
+
+async function readNutrition(token: string, min: string, max: string): Promise<Record<string, number>> {
+  const pts = await fetchDataPoints(token, "nutrition", min, max);
+  const totals: Record<string, number> = {};
   for (const dp of pts) {
-    const p = payload(dp, "active-energy-burned") as { energy?: { value?: unknown }; value?: unknown; calories?: unknown } | null;
-    const v = Number(p?.energy?.value ?? p?.value ?? p?.calories ?? NaN);
-    if (!Number.isNaN(v)) {
-      cal += v;
-      found = true;
+    const p = payload(dp, "nutrition");
+    if (!p) continue;
+    for (const [field, keys] of NUTRIENT_KEYS) {
+      const v = nutrientValue(p, keys);
+      if (v !== null) totals[field] = (totals[field] ?? 0) + v;
     }
   }
-  return found && cal > 0 ? Math.round(cal) : null;
+  const out: Record<string, number> = {};
+  for (const [field] of NUTRIENT_KEYS) if (totals[field] !== undefined && totals[field]! > 0) out[field] = Math.round(totals[field]!);
+  return out;
 }
 
 /**
@@ -132,19 +158,26 @@ export async function syncGoogleHealthForUser(admin: SupabaseClient, userId: str
   const civilMin = `${day}T00:00:00`;
   const civilMax = `${addDaysToKey(day, 1)}T00:00:00`;
 
-  // Each metric is independent — a failure for one (e.g. no such data type for
-  // this account) is isolated so the others still sync.
+  // Each reader is independent and may contribute one or more health_metrics
+  // fields — a failure for one (e.g. a data type the account doesn't have) is
+  // isolated so the others still sync. steps/sleep from fitness; calories + macros
+  // from nutrition (a linked MyFitnessPal food log surfaces here).
   const metrics: Record<string, number> = {};
-  const readers: [string, () => Promise<number | null>][] = [
-    ["steps", () => readSteps(token, civilMin, civilMax)],
-    ["sleep", () => readSleepHours(token, day, timezone)],
-    ["calories", () => readCalories(token, civilMin, civilMax)],
+  const readers: (() => Promise<Record<string, number>>)[] = [
+    async (): Promise<Record<string, number>> => {
+      const v = await readSteps(token, civilMin, civilMax);
+      return v !== null ? { steps: v } : {};
+    },
+    async (): Promise<Record<string, number>> => {
+      const v = await readSleepHours(token, day, timezone);
+      return v !== null ? { sleep: v } : {};
+    },
+    () => readNutrition(token, civilMin, civilMax),
   ];
   let succeeded = 0; // readers that completed (incl. "no data"), vs. threw
-  for (const [field, read] of readers) {
+  for (const read of readers) {
     try {
-      const v = await read();
-      if (v !== null) metrics[field] = v;
+      Object.assign(metrics, await read());
       succeeded++;
     } catch {
       /* this data type errored (missing for the account, or transient) */

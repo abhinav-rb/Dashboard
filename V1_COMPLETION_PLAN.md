@@ -35,7 +35,7 @@
 | 2 | TRACK tab missing its 2 trend charts + per-habit consistency bars (handoff parity) | feature |
 | 3 | AI assistant is a stub — no real model call, no key test-ping, no streaming, no capability prompts | feature |
 | 4 | Google Calendar connector not built; Google OAuth sign-in not configured | feature + owner creds |
-| 5 | ✅ **Google Health connector built** (2026-07-13) — steps/calories/sleep via the Google Health API; needs owner to enable the API + a Fitbit/Pixel Watch. No nutrition (macros stay manual) | done (owner setup pending) |
+| 5 | ✅ **Google Health connector built** (2026-07-13) — steps/sleep + calories & macros (nutrition) via the Google Health API; needs owner to enable the API + a Fitbit/Pixel Watch (+ MyFitnessPal linked in Google Health for food). Manual entry stays open | done (owner setup pending) |
 | 6 | Polish pass never done — responsive layout, `next/font`, a11y, reduced-motion | polish |
 | 7 | Security finalization — durable rate-limit store, key rotation, re-audit, CI checks, data export/delete | security |
 | 8 | Not deployed — Vercel deploy activates the nightly rollover cron | infra |
@@ -121,9 +121,9 @@ Then build (the framework is ready — mirror the Canvas connector shape):
 ## Step 5 — Health integration: Google Health API  ✅ CODE BUILT (2026-07-13) · ⚠️ owner setup + a Fitbit/Pixel Watch to see data
 
 **Verified (2026-07-13):** the **Google Health API is real and web-usable** — a server-side REST API at `https://health.googleapis.com/v4/`, the successor to the Fitbit Web API. Key facts that shaped the build:
-- **Data source: a Fitbit or Google Pixel Watch** (plus manual entries in Google Health). **No supported device ⇒ no data to sync.**
-- **No nutrition/food data** — so `protein`/`carbs`/`fat`/`fiber` cannot come from Google Health and stay **manual**. It provides **steps, calories, sleep** (+ heart rate, distance, etc. not in our schema).
-- Scopes are **Restricted** (`.../auth/googlehealth.activity_and_fitness.readonly`, `.../googlehealth.sleep.readonly`): fine for the owner as an OAuth **test user** now; a **public launch needs Google's restricted-scope verification** (privacy/security review, possibly CASA).
+- **Data source: a Fitbit or Google Pixel Watch** (plus manual entries in Google Health). **No supported device ⇒ no fitness data.**
+- **Nutrition (calories + macros) IS available** via the `googlehealth.nutrition.readonly` scope — a **MyFitnessPal food log linked inside Google Health** surfaces here, so `calories`/`protein`/`carbs`/`fat`/`fiber` can sync (our `calories` field is intake, target ~2000). Manual entry stays open as the fallback. The nutrition dataType/field mapping is **best-effort** (Google's per-type reference wasn't fully confirmable) — confirm against one live response after linking MFP.
+- Scopes are **Restricted** (`.../googlehealth.activity_and_fitness.readonly`, `.../sleep.readonly`, `.../nutrition.readonly`): fine for the owner as an OAuth **test user** now; a **public launch needs Google's restricted-scope verification** (privacy/security review, possibly CASA).
 - Read endpoint: `GET /v4/users/me/dataTypes/{kebab-type}/dataPoints?filter={snake_type}.interval.civil_start_time >= "..." AND ... < "..."`.
 
 **Built (all verified: typecheck/build/63 tests green, routes + UI browser-checked):**
