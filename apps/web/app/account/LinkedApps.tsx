@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { useRouter } from "next/navigation";
 import { color } from "@dashboard/ui";
 import type { SourceStatus } from "@/lib/data/integrations";
-import { connectCanvas, disconnectSource, syncCanvas, syncGoogleCalendar, type IntegrationState } from "@/lib/actions/integrations";
+import { connectCanvas, disconnectSource, syncCanvas, syncGoogleCalendar, syncGoogleHealth, type IntegrationState } from "@/lib/actions/integrations";
 
 const mono = "var(--font-mono)";
 const disp = "var(--font-display)";
@@ -12,11 +12,13 @@ const disp = "var(--font-display)";
 export function LinkedApps({ sources }: { sources: SourceStatus[] }) {
   const canvas = sources.find((s) => s.provider === "canvas");
   const gcal = sources.find((s) => s.provider === "google-calendar");
+  const ghealth = sources.find((s) => s.provider === "google-health");
   const router = useRouter();
   const [state, action, pending] = useActionState<IntegrationState, FormData>(connectCanvas, {});
   const [, startTransition] = useTransition();
   const [syncMsg, setSyncMsg] = useState("");
   const [gMsg, setGMsg] = useState("");
+  const [ghMsg, setGhMsg] = useState("");
   const popupRef = useRef<Window | null>(null);
 
   const doSync = () =>
@@ -39,18 +41,31 @@ export function LinkedApps({ sources }: { sources: SourceStatus[] }) {
       }
     });
 
-  // Open Google's consent in a centered popup; refresh when it reports back or closes.
-  const connectGoogle = () => {
+  const doGoogleHealthSync = () =>
+    startTransition(async () => {
+      try {
+        const r = await syncGoogleHealth();
+        setGhMsg(r.fields.length ? `Synced ${r.fields.join(", ")} for today.` : "Connected, but no data returned — is a Fitbit/Pixel Watch feeding Google Health?");
+      } catch (e) {
+        setGhMsg((e as Error).message);
+      }
+    });
+
+  // Open a Google OAuth flow in a centered popup; refresh when it reports back or closes.
+  const openPopup = (path: string) => {
     const w = 500;
     const h = 640;
     const left = window.screenX + Math.max(0, (window.outerWidth - w) / 2);
     const top = window.screenY + Math.max(0, (window.outerHeight - h) / 2);
-    popupRef.current = window.open(
-      "/api/integrations/google/start",
-      "google-oauth",
-      `width=${w},height=${h},left=${left},top=${top}`,
-    );
+    popupRef.current = window.open(path, "google-oauth", `width=${w},height=${h},left=${left},top=${top}`);
+  };
+  const connectGoogle = () => {
     setGMsg("");
+    openPopup("/api/integrations/google/start");
+  };
+  const connectGoogleHealth = () => {
+    setGhMsg("");
+    openPopup("/api/integrations/google-health/start");
   };
 
   // Listen for the popup's completion message + poll for it closing (fallback).
@@ -58,8 +73,13 @@ export function LinkedApps({ sources }: { sources: SourceStatus[] }) {
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin) return; // only trust our own origin
       if (e.data?.source === "google-oauth") {
-        if (e.data.status === "connected") router.refresh();
-        else if (e.data.status === "error") setGMsg("Linking was cancelled or failed. Try again.");
+        if (e.data.status === "connected") {
+          router.refresh();
+        } else if (e.data.status === "error") {
+          // Route the error to the row that actually failed.
+          if (e.data.provider === "google-health") setGhMsg("Linking was cancelled or failed. Try again.");
+          else setGMsg("Linking was cancelled or failed. Try again.");
+        }
       }
     };
     window.addEventListener("message", onMessage);
@@ -130,11 +150,35 @@ export function LinkedApps({ sources }: { sources: SourceStatus[] }) {
         )}
       </div>
 
-      {/* Health — OAuth setup pending (Step 5) */}
+      {/* Google Health */}
+      <div style={{ borderTop: "1px solid rgba(95,175,255,.07)", padding: "12px 0" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+          <span style={{ font: `600 13px/1 ${disp}`, color: color.text }}>Google Health</span>
+          <span style={{ font: `600 8px/1 ${mono}`, letterSpacing: ".1em", color: ghealth ? color.grn : color.faint, border: `1px solid ${(ghealth ? color.grn : color.faint)}66`, padding: "2px 6px" }}>{ghealth ? "CONNECTED" : "OFF"}</span>
+        </div>
+        {ghealth ? (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+            <span style={{ font: `500 10px/1 ${mono}`, color: color.dim }}>{String((ghealth.meta as { email?: string }).email ?? "connected")}</span>
+            <span style={{ flex: 1 }} />
+            <button onClick={doGoogleHealthSync} style={{ background: "rgba(95,208,255,.12)", border: `1px solid ${color.cy}66`, color: color.cy, font: `700 9px/1 ${mono}`, letterSpacing: ".12em", padding: "7px 10px", cursor: "pointer" }}>SYNC TODAY</button>
+            <button onClick={() => startTransition(() => disconnectSource("google-health"))} style={{ background: "transparent", border: `1px solid ${color.red}55`, color: color.red, font: `700 9px/1 ${mono}`, letterSpacing: ".12em", padding: "7px 10px", cursor: "pointer" }}>DISCONNECT</button>
+            {ghMsg && <div style={{ width: "100%", font: `500 10px/1.4 ${mono}`, color: color.dim, marginTop: 4 }}>{ghMsg}</div>}
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+            <span style={{ font: `500 10px/1.4 ${mono}`, color: color.dim }}>Sync steps, sleep &amp; calories from a Fitbit or Pixel Watch. (Macros stay manual.)</span>
+            <span style={{ flex: 1 }} />
+            <button onClick={connectGoogleHealth} style={{ background: "rgba(180,140,255,.12)", border: `1px solid ${color.vi}`, color: color.vi, font: `700 9px/1 ${mono}`, letterSpacing: ".12em", padding: "7px 12px", cursor: "pointer" }}>CONNECT</button>
+            {ghMsg && <div style={{ width: "100%", font: `500 10px/1.4 ${mono}`, color: color.red }}>{ghMsg}</div>}
+          </div>
+        )}
+      </div>
+
+      {/* Apple Health — Phase 3 (iOS device-only) */}
       <div style={{ borderTop: "1px solid rgba(95,175,255,.07)", padding: "12px 0", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <div>
-          <div style={{ font: `600 13px/1 ${disp}`, color: color.text }}>Apple / Google Health</div>
-          <div style={{ font: `500 10px/1.4 ${mono}`, color: color.dim, marginTop: 3 }}>Sync steps, sleep, and nutrition into HEALTH.</div>
+          <div style={{ font: `600 13px/1 ${disp}`, color: color.text }}>Apple Health</div>
+          <div style={{ font: `500 10px/1.4 ${mono}`, color: color.dim, marginTop: 3 }}>Arrives with the iOS app (device-only HealthKit).</div>
         </div>
         <span style={{ flex: 1 }} />
         <span style={{ font: `600 9px/1 ${mono}`, letterSpacing: ".1em", color: color.amber, border: `1px solid ${color.amber}55`, padding: "5px 8px" }}>COMING SOON</span>

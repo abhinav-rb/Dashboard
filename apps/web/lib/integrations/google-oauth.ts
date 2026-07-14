@@ -9,6 +9,15 @@ export const GOOGLE_TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
 /** Least-privilege: identity (to show which account) + read-only calendar. */
 export const GOOGLE_SCOPES = ["openid", "email", "https://www.googleapis.com/auth/calendar.readonly"];
 
+/** Google Health API read-only scopes (steps/calories, sleep). Restricted scopes:
+ *  fine for the owner as a test user; a public launch needs Google verification. */
+export const GOOGLE_HEALTH_SCOPES = [
+  "openid",
+  "email",
+  "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly",
+  "https://www.googleapis.com/auth/googlehealth.sleep.readonly",
+];
+
 export interface GCalEvent {
   start?: { dateTime?: string; date?: string };
   end?: { dateTime?: string; date?: string };
@@ -23,12 +32,12 @@ export interface MappedEvent {
 
 /** Build the Google consent URL. `access_type=offline` + `prompt=consent` so we
  *  always receive a refresh token (needed to sync later without re-consent). */
-export function buildConsentUrl(p: { clientId: string; redirectUri: string; state: string }): string {
+export function buildConsentUrl(p: { clientId: string; redirectUri: string; state: string; scopes?: string[] }): string {
   const q = new URLSearchParams({
     client_id: p.clientId,
     redirect_uri: p.redirectUri,
     response_type: "code",
-    scope: GOOGLE_SCOPES.join(" "),
+    scope: (p.scopes ?? GOOGLE_SCOPES).join(" "),
     access_type: "offline",
     prompt: "consent",
     include_granted_scopes: "true",
