@@ -26,18 +26,25 @@ export function TrackView({ data }: { data: TrackData }) {
           <Legend c={color.yellow} t="50–90%" />
           <Legend c="#ff6b6b" t="<50%" />
         </div>
-        {/* small color-only cells; date + % live in the hover tooltip / aria-label */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(7,18px)", gap: 4, justifyContent: "start" }}>
+        {/* full-width heatmap: cells fill the row, showing the date + completion % */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 6, marginBottom: 6 }}>
           {DOW.map((d, i) => (
-            <span key={`h${i}`} style={{ textAlign: "center", font: `600 8px/1 ${mono}`, color: "#3a4658", marginBottom: 2 }}>{d}</span>
+            <span key={`h${i}`} style={{ textAlign: "center", font: `600 9px/1 ${mono}`, color: "#3a4658" }}>{d}</span>
           ))}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 6 }}>
           {data.cells.map((c, i) => {
-            if (!c.date) return <span key={i} style={{ width: 18, height: 18 }} />;
+            if (!c.date) return <span key={i} />;
             const has = c.completion !== null;
-            const bg = has ? `${completionColor(c.completion!)}3a` : "rgba(95,175,255,.05)";
-            const bc = c.isToday ? color.cy : has ? `${completionColor(c.completion!)}99` : "rgba(95,175,255,.12)";
-            const label = `${c.date}${has ? ` · ${c.completion}%` : " · no data"}`;
-            return <span key={i} title={label} aria-label={label} style={{ width: 18, height: 18, border: `1px solid ${bc}`, background: bg, boxShadow: c.isToday ? `0 0 6px ${color.cy}` : "none" }} />;
+            const bg = has ? `${completionColor(c.completion!)}2e` : "rgba(95,175,255,.04)";
+            const bc = has ? `${completionColor(c.completion!)}88` : "rgba(95,175,255,.1)";
+            const day = Number(c.date.slice(8));
+            return (
+              <div key={i} title={`${c.date}${has ? ` · ${c.completion}%` : " · no data"}`} style={{ aspectRatio: "1", minHeight: 46, border: `1px solid ${c.isToday ? color.cy : bc}`, background: bg, boxShadow: c.isToday ? `0 0 8px ${color.cy}55` : "none", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3 }}>
+                <span style={{ font: `600 13px/1 ${disp}`, color: has ? color.text : color.faint }}>{day}</span>
+                <span style={{ font: `600 9px/1 ${mono}`, color: has ? completionColor(c.completion!) : "#3a4658" }}>{has ? `${c.completion}%` : "·"}</span>
+              </div>
+            );
           })}
         </div>
       </div>
