@@ -51,10 +51,11 @@ export function decodeIdTokenEmail(idToken: string | undefined | null): string |
   }
 }
 
-const addDayKey = (dateKey: string): string => {
+/** Add `n` calendar days to a YYYY-MM-DD key (n may be negative). */
+export const addDaysToKey = (dateKey: string, n: number): string => {
   const [y, m, d] = dateKey.split("-").map(Number);
   const dt = new Date(Date.UTC(y!, m! - 1, d!));
-  dt.setUTCDate(dt.getUTCDate() + 1);
+  dt.setUTCDate(dt.getUTCDate() + n);
   return dt.toISOString().slice(0, 10);
 };
 
@@ -88,7 +89,7 @@ export function zonedMidnightUtc(dateKey: string, timeZone: string): number {
 export function dayRangeIso(dateKey: string, timeZone: string): { timeMin: string; timeMax: string } {
   return {
     timeMin: new Date(zonedMidnightUtc(dateKey, timeZone)).toISOString(),
-    timeMax: new Date(zonedMidnightUtc(addDayKey(dateKey), timeZone)).toISOString(),
+    timeMax: new Date(zonedMidnightUtc(addDaysToKey(dateKey, 1), timeZone)).toISOString(),
   };
 }
 

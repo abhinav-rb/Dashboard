@@ -19,7 +19,18 @@ const toMin = (t: string) => {
   const [h, m] = t.split(":").map(Number);
   return (h ?? 0) * 60 + (m ?? 0);
 };
-const fmt = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+// 12-hour clock with AM/PM (e.g. 540 → "9:00 AM", 780 → "1:00 PM", 1440 → "12:00 AM").
+const fmt = (min: number) => {
+  const h24 = Math.floor(min / 60) % 24;
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}:${String(min % 60).padStart(2, "0")} ${h24 < 12 ? "AM" : "PM"}`;
+};
+// Compact hour-gridline label (e.g. 6 → "6 AM", 12 → "12 PM", 24 → "12 AM").
+const hourLabel = (h: number) => {
+  const hh = h % 24;
+  const h12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${h12} ${hh < 12 ? "AM" : "PM"}`;
+};
 
 const tagColor = (tag: string) => {
   const t = tag.toUpperCase();
@@ -100,7 +111,7 @@ export function Schedule({
           {hourLabels.map((h) => (
             <div key={h} style={{ position: "absolute", top: `${pct(h * 60)}%`, left: 0, right: 0, height: 1, background: "rgba(95,175,255,.08)" }}>
               <span style={{ position: "absolute", left: 0, top: -6, font: `600 9px/1 ${mono}`, color: "#3a4658", background: color.panel, paddingRight: 4 }}>
-                {h === 24 ? "00" : String(h).padStart(2, "0")}:00
+                {hourLabel(h)}
               </span>
             </div>
           ))}
