@@ -23,8 +23,8 @@
   --color-faint: #54617a;
   --color-circuit: #e0913f;
 
-  --font-display: "Rajdhani", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: var(--font-rajdhani), "Rajdhani", sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
 }
 
 * {
