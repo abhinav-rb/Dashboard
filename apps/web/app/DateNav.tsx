@@ -18,7 +18,7 @@ export function DateNav({ basePath, date, today }: { basePath: string; date: str
   const badge = date === today ? ["TODAY", color.grn] : date > today ? ["FUTURE", color.faint] : ["HISTORY", color.amber];
 
   return (
-    <div style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: 8 }}>
+    <div style={{ position: "relative", zIndex: open ? 50 : undefined, display: "inline-flex", alignItems: "center", gap: 8 }}>
       <button
         onClick={() => setOpen((o) => !o)}
         style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(95,208,255,.06)", border: `1px solid ${color.line}`, padding: "7px 11px", cursor: "pointer", font: `700 12px/1 ${mono}`, letterSpacing: ".12em", color: color.cy }}
