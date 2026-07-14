@@ -35,7 +35,7 @@
 | 2 | TRACK tab missing its 2 trend charts + per-habit consistency bars (handoff parity) | feature |
 | 3 | AI assistant is a stub — no real model call, no key test-ping, no streaming, no capability prompts | feature |
 | 4 | Google Calendar connector not built; Google OAuth sign-in not configured | feature + owner creds |
-| 5 | Health connector not built — **owner decided (2026-07-12): use the Google Health API**, the cross-platform successor to the deprecated Fit REST API | feature + owner creds |
+| 5 | ✅ **Google Health connector built** (2026-07-13) — steps/calories/sleep via the Google Health API; needs owner to enable the API + a Fitbit/Pixel Watch. No nutrition (macros stay manual) | done (owner setup pending) |
 | 6 | Polish pass never done — responsive layout, `next/font`, a11y, reduced-motion | polish |
 | 7 | Security finalization — durable rate-limit store, key rotation, re-audit, CI checks, data export/delete | security |
 | 8 | Not deployed — Vercel deploy activates the nightly rollover cron | infra |
@@ -118,18 +118,29 @@ Then build (the framework is ready — mirror the Canvas connector shape):
 
 ---
 
-## Step 5 — Health integration: Google Health API  ⚠️ needs OWNER credentials (same Google Cloud project as Step 4)
+## Step 5 — Health integration: Google Health API  ✅ CODE BUILT (2026-07-13) · ⚠️ owner setup + a Fitbit/Pixel Watch to see data
 
-**DECIDED by the owner (2026-07-12): use the Google Health API** — Google's cross-platform successor that replaces the deprecated Fit REST API. Manual entry stays as the always-available baseline (the HEALTH tab already fully works without any connector).
+**Verified (2026-07-13):** the **Google Health API is real and web-usable** — a server-side REST API at `https://health.googleapis.com/v4/`, the successor to the Fitbit Web API. Key facts that shaped the build:
+- **Data source: a Fitbit or Google Pixel Watch** (plus manual entries in Google Health). **No supported device ⇒ no data to sync.**
+- **No nutrition/food data** — so `protein`/`carbs`/`fat`/`fiber` cannot come from Google Health and stay **manual**. It provides **steps, calories, sleep** (+ heart rate, distance, etc. not in our schema).
+- Scopes are **Restricted** (`.../auth/googlehealth.activity_and_fitness.readonly`, `.../googlehealth.sleep.readonly`): fine for the owner as an OAuth **test user** now; a **public launch needs Google's restricted-scope verification** (privacy/security review, possibly CASA).
+- Read endpoint: `GET /v4/users/me/dataTypes/{kebab-type}/dataPoints?filter={snake_type}.interval.civil_start_time >= "..." AND ... < "..."`.
 
-- [ ] **First task for the implementing agent: verify the current Google Health API docs** (endpoints, OAuth scopes, data types for steps / sleep / nutrition) — the API is new and its surface may have changed since this was written. Confirm which of our `health_metrics` fields (calories, protein, steps, sleep, carbs, fat, fiber) it can supply, and note any it can't.
-- [ ] **Owner setup:** in the SAME Google Cloud project as Step 4 — enable the Google Health API, add its scopes to the OAuth consent screen, reuse the same client ID/secret. Full walkthrough: **Appendix guide A**.
-- [ ] **Build the connector exactly like Step 4's shape:** server-side OAuth routes (`app/api/integrations/google-health/{start,callback}`), least-privilege read-only scopes, `state`-param CSRF protection, tokens encrypted with `lib/crypto.ts`, stored in `connected_sources` (`provider: "google-health"` — already in the disconnect enum).
-- [ ] **Sync** — `lib/integrations/google-health.ts`: pull the selected day's metrics → upsert into `health_metrics` with per-metric `source: "google-health"`, never overwriting a manual entry the user made for the same day/field (manual wins, or make precedence a config decision — flag it in the PR). All fetches through `assertPublicUrl` + `redirect: "error"`.
-- [ ] **UI** — Google Health row in [LinkedApps.tsx](apps/web/app/account/LinkedApps.tsx) (CONNECT / status / SYNC NOW / DISCONNECT), wire the top-bar HEALTH dot, and show the provider label on the HEALTH tab when data is synced.
-- [ ] Apple Health (HealthKit) remains Phase 3 (iOS device-only API) — unchanged.
+**Built (all verified: typecheck/build/63 tests green, routes + UI browser-checked):**
+- [x] Verify current API docs (above).
+- [x] OAuth routes `app/api/integrations/google-health/{start,callback}` — clone of the reviewed Calendar flow (HMAC-bound state cookie `gh_oauth_state`, `verifyOAuthState`, tokens encrypted, provider `google-health`).
+- [x] `lib/integrations/google-health.ts` — day sync: steps (`steps.count`), sleep (session-interval hours), calories (best-effort energy field). **Manual-wins precedence** (only fills blank fields on a manual row). Per-metric failure isolation. All fetches via `assertPublicUrl` + `redirect:"error"`.
+- [x] `syncGoogleHealth` action + **Google Health row in LinkedApps** (CONNECT popup / SYNC TODAY / DISCONNECT) + **top-bar dots wired** (ConsoleShell reflects real connected status).
+- [ ] **Provisional mapping to confirm once live:** `calories`/`sleep` field extraction is best-effort (steps is confirmed). When the owner connects a device, inspect one real `dataPoints` response and tighten `readCalories`/`readSleepHours` if needed.
+- [ ] Apple Health (HealthKit) remains Phase 3 (iOS device-only) — unchanged.
 
-**Done when:** owner connects Google Health, that day's real metrics appear on the HEALTH tab marked with the integration source, manual entry still works and takes precedence, disconnect wipes tokens.
+**Owner setup to go live (Appendix guide A — Health additions):**
+1. Google Cloud → same project → **Enable the Google Health API**.
+2. OAuth consent screen → add the two `googlehealth.*.readonly` scopes (you'll get a "restricted scope" notice — OK as a test user).
+3. Credentials → your OAuth client → add redirect URI `http://localhost:3000/api/integrations/google-health/callback` (and the prod equivalent later).
+4. Have a **Fitbit or Pixel Watch** syncing to Google Health, then click **CONNECT → SYNC TODAY** on the Account page.
+
+**Done when:** owner (with a device) connects Google Health and that day's steps/calories/sleep appear on the HEALTH tab; manual entry still works and takes precedence; disconnect wipes tokens.
 
 ---
 
