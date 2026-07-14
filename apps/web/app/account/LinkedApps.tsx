@@ -45,7 +45,7 @@ export function LinkedApps({ sources }: { sources: SourceStatus[] }) {
     startTransition(async () => {
       try {
         const r = await syncGoogleHealth();
-        setGhMsg(r.fields.length ? `Synced ${r.fields.join(", ")} for today.` : "Connected, but no data returned — is a Fitbit/Pixel Watch feeding Google Health?");
+        setGhMsg(r.fields.length ? `Synced ${r.fields.join(", ")} for today.` : "Connected, but no data yet — make sure a Fitbit/Pixel Watch (and MyFitnessPal, for food) is feeding Google Health.");
       } catch (e) {
         setGhMsg((e as Error).message);
       }
@@ -166,7 +166,7 @@ export function LinkedApps({ sources }: { sources: SourceStatus[] }) {
           </div>
         ) : (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-            <span style={{ font: `500 10px/1.4 ${mono}`, color: color.dim }}>Sync steps, sleep &amp; calories from a Fitbit or Pixel Watch. (Macros stay manual.)</span>
+            <span style={{ font: `500 10px/1.4 ${mono}`, color: color.dim }}>Sync steps, sleep, calories &amp; macros from Google Health. Link MyFitnessPal inside Google Health for food data; manual entry stays available.</span>
             <span style={{ flex: 1 }} />
             <button onClick={connectGoogleHealth} style={{ background: "rgba(180,140,255,.12)", border: `1px solid ${color.vi}`, color: color.vi, font: `700 9px/1 ${mono}`, letterSpacing: ".12em", padding: "7px 12px", cursor: "pointer" }}>CONNECT</button>
             {ghMsg && <div style={{ width: "100%", font: `500 10px/1.4 ${mono}`, color: color.red }}>{ghMsg}</div>}

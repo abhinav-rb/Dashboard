@@ -16,6 +16,9 @@ export const GOOGLE_HEALTH_SCOPES = [
   "email",
   "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly",
   "https://www.googleapis.com/auth/googlehealth.sleep.readonly",
+  // Nutrition: calories consumed + macros. A MyFitnessPal food log linked inside
+  // Google Health surfaces here, giving us protein/carbs/fat/fiber.
+  "https://www.googleapis.com/auth/googlehealth.nutrition.readonly",
 ];
 
 export interface GCalEvent {
