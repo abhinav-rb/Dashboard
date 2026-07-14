@@ -33,7 +33,7 @@ export function LinkedApps({ sources }: { sources: SourceStatus[] }) {
     startTransition(async () => {
       try {
         const r = await syncGoogleCalendar();
-        setGMsg(`Imported ${r.count} event(s) → today's schedule.`);
+        setGMsg(`Imported ${r.count} event(s) → your schedule (next 7 days). Auto-syncs nightly.`);
       } catch (e) {
         setGMsg((e as Error).message);
       }
@@ -92,7 +92,7 @@ export function LinkedApps({ sources }: { sources: SourceStatus[] }) {
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
             <span style={{ font: `500 10px/1 ${mono}`, color: color.dim }}>{String((gcal.meta as { email?: string }).email ?? "connected")}</span>
             <span style={{ flex: 1 }} />
-            <button onClick={doGoogleSync} style={{ background: "rgba(95,208,255,.12)", border: `1px solid ${color.cy}66`, color: color.cy, font: `700 9px/1 ${mono}`, letterSpacing: ".12em", padding: "7px 10px", cursor: "pointer" }}>SYNC TODAY</button>
+            <button onClick={doGoogleSync} style={{ background: "rgba(95,208,255,.12)", border: `1px solid ${color.cy}66`, color: color.cy, font: `700 9px/1 ${mono}`, letterSpacing: ".12em", padding: "7px 10px", cursor: "pointer" }}>SYNC WEEK</button>
             <button onClick={() => startTransition(() => disconnectSource("google-calendar"))} style={{ background: "transparent", border: `1px solid ${color.red}55`, color: color.red, font: `700 9px/1 ${mono}`, letterSpacing: ".12em", padding: "7px 10px", cursor: "pointer" }}>DISCONNECT</button>
             {gMsg && <div style={{ width: "100%", font: `500 10px/1.4 ${mono}`, color: color.dim, marginTop: 4 }}>{gMsg}</div>}
           </div>

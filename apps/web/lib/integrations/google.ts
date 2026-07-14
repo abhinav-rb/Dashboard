@@ -76,7 +76,7 @@ export async function fetchCalendarEvents(accessToken: string, timeMin: string, 
   url.searchParams.set("timeMax", timeMax);
   url.searchParams.set("singleEvents", "true");
   url.searchParams.set("orderBy", "startTime");
-  url.searchParams.set("maxResults", "50");
+  url.searchParams.set("maxResults", "250");
   await assertPublicUrl(url.toString());
   const res = await fetch(url, {
     headers: { authorization: `Bearer ${accessToken}` },
