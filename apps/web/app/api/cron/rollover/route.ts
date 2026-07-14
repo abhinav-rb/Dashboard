@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { settleDueDays } from "@/lib/rollover/settle";
+import { autoSyncDueCalendars } from "@/lib/integrations/gcal-sync";
+
+// Uses node:crypto (token decrypt) + node:dns (SSRF re-check) in the calendar sync.
+export const runtime = "nodejs";
 
 /**
- * Nightly rollover endpoint (P4). Settles every user's finished days.
+ * Nightly rollover endpoint (P4). Settles every user's finished days, then
+ * auto-syncs the upcoming week of Google Calendar for connected users whose
+ * local time just crossed midnight.
  * Auth: requires `Authorization: Bearer ${CRON_SECRET}` — Vercel Cron sets this
  * automatically when CRON_SECRET is configured. Runs server-side only; the
  * middleware exempts /api from the login redirect so this reaches here.
@@ -17,7 +23,14 @@ async function handle(request: Request) {
   try {
     const admin = createAdminClient();
     const result = await settleDueDays(admin);
-    return NextResponse.json({ ok: true, ...result });
+    // Non-fatal: a calendar-sync failure must not fail the scoring rollover.
+    let calendarSync = { synced: 0, events: 0 };
+    try {
+      calendarSync = await autoSyncDueCalendars(admin);
+    } catch {
+      /* isolated per-user errors are already swallowed inside autoSyncDueCalendars */
+    }
+    return NextResponse.json({ ok: true, ...result, calendarSync });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
