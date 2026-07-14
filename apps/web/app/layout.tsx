@@ -1,6 +1,24 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { Rajdhani, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+
+// Self-hosted at build time (next/font) so the HUD fonts ALWAYS render — no
+// runtime dependency on the Google Fonts CDN (which was intermittently failing
+// to serve Rajdhani, dropping the display font back to a system fallback).
+// Weights per the design handoff. Exposed as CSS vars consumed by globals.css.
+const rajdhani = Rajdhani({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-rajdhani",
+  display: "swap",
+});
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "SynapseOS — Operative Console",
@@ -16,28 +34,9 @@ export default async function RootLayout({
   // Calling headers() opts the app into dynamic rendering, which is what makes Next
   // apply the per-request CSP nonce to its own inline scripts (SECURITY.md §5,
   // CBE-1). Without dynamic rendering, the strict-dynamic CSP would block hydration.
-  // NOTE: do NOT set nonce on the font <link> — browsers strip the nonce attribute
-  // value, so the server ("<uuid>") and client ("") disagree → hydration mismatch.
   await headers();
   return (
-    <html lang="en">
-      <head>
-        {/*
-          Fonts via Google Fonts <link> for now (loads at runtime, so the build
-          never needs font-network access). TODO(P5): migrate to next/font for
-          self-hosting + zero layout shift.
-        */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={`${rajdhani.variable} ${jetbrainsMono.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -34,11 +34,11 @@ export function buildCsp(nonce: string, isDev: boolean): string {
   return [
     "default-src 'self'",
     `script-src ${scriptSrc}`,
-    // style-src keeps 'unsafe-inline': the HUD theme is inline-style heavy and
-    // Google Fonts injects a stylesheet. Style injection is far lower risk than
-    // script injection. TODO(P9): nonce styles once fonts are self-hosted (CBE-5).
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    // style-src keeps 'unsafe-inline': the HUD theme is inline-style heavy. Fonts
+    // are now self-hosted (next/font), so no Google Fonts origins are needed —
+    // both the font CSS and the woff2 files are served from 'self'.
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "img-src 'self' data: blob:",
     `connect-src 'self' ${sb.http} ${sb.ws}`,
     "frame-ancestors 'none'",
