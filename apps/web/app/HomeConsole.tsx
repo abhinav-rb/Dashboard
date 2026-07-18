@@ -31,6 +31,12 @@ function useEase(target: number, duration: number, mountDuration?: number): numb
   const raf = useRef(0);
   const mounted = useRef(false);
   useEffect(() => {
+    // Reduced motion: snap straight to the value, no animation.
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      mounted.current = true;
+      setVal(target);
+      return;
+    }
     const from = mounted.current ? val : mountDuration != null ? 0 : target;
     const dur = mounted.current ? duration : (mountDuration ?? duration);
     mounted.current = true;
@@ -255,7 +261,7 @@ export function HomeConsole({ data }: { data: HomeData }) {
         </div>
 
         {/* MAIN GRID */}
-        <div style={{ position: "relative", zIndex: 2, display: "grid", gridTemplateColumns: "minmax(0,340px) minmax(0,1fr) minmax(0,380px)", gap: 18, alignItems: "start" }}>
+        <div className="home-grid" style={{ position: "relative", zIndex: 2 }}>
           {/* LEFT */}
           <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
             <Panel accent={color.cy} title="DAILY HABITS" meta={`${hDone}/${habits.length}`} extra={<GateChip open={s.gate} />}>
@@ -371,13 +377,13 @@ function Panel({ accent, title, meta, extra, children }: { accent: string; title
 function Row({ done, label, tag, points, locked, onToggle, onDelete }: { done: boolean; label: string; tag?: string; points?: string; locked?: boolean; onToggle: () => void; onDelete: () => void }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, borderTop: "1px solid rgba(95,175,255,.07)" }}>
-      <button onClick={locked ? undefined : onToggle} disabled={locked} style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0, textAlign: "left", background: "none", border: 0, padding: "11px 2px", cursor: locked ? "default" : "pointer", opacity: locked ? 0.75 : 1 }}>
+      <button onClick={locked ? undefined : onToggle} disabled={locked} aria-pressed={done} style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0, textAlign: "left", background: "none", border: 0, padding: "11px 2px", cursor: locked ? "default" : "pointer", opacity: locked ? 0.75 : 1 }}>
         <span style={{ width: 16, height: 16, flex: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", font: `700 10px/1 ${mono}`, border: `1px solid ${done ? color.cy : color.faint}`, background: done ? "rgba(95,208,255,.12)" : "transparent", color: color.cy }}>{done ? "✓" : ""}</span>
         <span style={{ flex: 1, font: `500 14px/1.2 ${disp}`, color: done ? color.dim : color.text, textDecoration: done ? "line-through" : "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>
         {tag && <span style={{ font: `600 8px/1 ${mono}`, letterSpacing: ".1em", color: color.dim, border: `1px solid ${color.line}`, padding: "2px 5px" }}>{tag}</span>}
         {points && <span style={{ font: `600 9px/1 ${mono}`, letterSpacing: ".12em", color: "#3a4658" }}>{points}</span>}
       </button>
-      {!locked && <button onClick={onDelete} aria-label="delete" style={{ background: "none", border: 0, color: color.faint, font: `600 12px/1 ${mono}`, padding: "0 4px", cursor: "pointer" }}>✕</button>}
+      {!locked && <button onClick={onDelete} aria-label={`Delete ${label}`} style={{ background: "none", border: 0, color: color.faint, font: `600 12px/1 ${mono}`, padding: "0 4px", cursor: "pointer" }}>✕</button>}
     </div>
   );
 }
