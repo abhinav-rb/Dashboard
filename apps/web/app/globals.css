@@ -93,12 +93,54 @@ body {
   }
 }
 
-/* Respect reduced-motion: kill ambient loops (JS eases still run, but briefly). */
+/* Respect reduced-motion: kill ambient loops AND CSS transitions (the JS count-up
+ * also snaps to its target — see useCountUp). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Keyboard focus ring on every interactive element. `!important` beats the many
+ * inline `outline: none` styles in the HUD components; focus-visible means it only
+ * shows for keyboard nav, not mouse clicks. (a11y — Step 6.) */
+:focus-visible {
+  outline: 2px solid var(--color-cy) !important;
+  outline-offset: 2px;
+}
+
+/* Responsive console grids: the desktop-first multi-column layouts collapse to a
+ * single column on narrow viewports (tablet/mobile). Grid template lives here (not
+ * inline) so the media query can override it. */
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr) minmax(0, 380px);
+  gap: 18px;
+  align-items: start;
+}
+.split-grid {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+.split-grid.write {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.split-grid.ai {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+}
+@media (max-width: 1100px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 820px) {
+  .split-grid {
+    grid-template-columns: 1fr;
   }
 }
