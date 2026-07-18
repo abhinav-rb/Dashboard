@@ -80,15 +80,15 @@ export function Calendar({
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14, gap: 6 }}>
         <div style={{ display: "flex", gap: 5 }}>
-          <button onClick={() => shift(-12)} style={navBtn}>«</button>
-          <button onClick={() => shift(-1)} style={navBtn}>‹</button>
+          <button onClick={() => shift(-12)} style={navBtn} aria-label="Previous year">«</button>
+          <button onClick={() => shift(-1)} style={navBtn} aria-label="Previous month">‹</button>
         </div>
         <span style={{ flex: 1, textAlign: "center", font: `700 14px/1 ${disp}`, letterSpacing: ".14em", color: color.text }}>
           {MONTHS[calM]} {calY}
         </span>
         <div style={{ display: "flex", gap: 5 }}>
-          <button onClick={() => shift(1)} style={navBtn}>›</button>
-          <button onClick={() => shift(12)} style={navBtn}>»</button>
+          <button onClick={() => shift(1)} style={navBtn} aria-label="Next month">›</button>
+          <button onClick={() => shift(12)} style={navBtn} aria-label="Next year">»</button>
         </div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 5, marginBottom: 7 }}>
