@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ConsoleShell } from "../ConsoleShell";
 import { AccountConsole } from "./AccountConsole";
 import { LinkedApps } from "./LinkedApps";
+import { DataControls } from "./DataControls";
 import { getSources } from "@/lib/data/integrations";
 
 export default async function AccountPage() {
@@ -29,6 +30,7 @@ export default async function AccountPage() {
           posStreak={profile?.pos_streak ?? 0}
           bestStreak={profile?.best_streak ?? 0}
         />
+        <DataControls />
       </div>
     </ConsoleShell>
   );

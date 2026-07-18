@@ -8,7 +8,7 @@ const isDev = process.env.NODE_ENV !== "production";
 export async function middleware(request: NextRequest) {
   // ---- Rate limiting (SECURITY.md §3) — before any auth/session work.
   // Auth routes: 5 attempts / 15 min. API/mutations: 60/min. Pages: 300/min.
-  const { limited, resetAt, rule } = checkRateLimit(
+  const { limited, resetAt, rule } = await checkRateLimit(
     request.nextUrl.pathname,
     request.method,
     request.headers,
