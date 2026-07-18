@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
 
   // Per-user rate limit (follows the account, not the IP).
-  const rl = limitByKey(`ai:${user.id}`, RULES.ai);
+  const rl = await limitByKey(`ai:${user.id}`, RULES.ai);
   if (rl.limited) {
     return NextResponse.json({ error: "rate_limited", message: "Too many requests — slow down a moment." }, { status: 429 });
   }

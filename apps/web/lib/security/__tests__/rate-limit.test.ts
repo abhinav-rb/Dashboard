@@ -22,34 +22,34 @@ describe("ruleForPath — auth SUBMISSIONS get the strict rule", () => {
 });
 
 describe("checkRateLimit — max 5 attempts on auth routes", () => {
-  it("allows exactly 5 auth attempts then limits the 6th", () => {
+  it("allows exactly 5 auth attempts then limits the 6th", async () => {
     const h = headers("203.0.113.10");
     const now = 1_000_000;
     for (let i = 1; i <= 5; i++) {
-      const r = checkRateLimit("/login", "POST", h, now + i);
+      const r = await checkRateLimit("/login", "POST", h, now + i);
       expect(r.limited).toBe(false);
     }
-    const sixth = checkRateLimit("/login", "POST", h, now + 6);
+    const sixth = await checkRateLimit("/login", "POST", h, now + 6);
     expect(sixth.limited).toBe(true);
     expect(sixth.rule).toBe("auth");
   });
 
-  it("resets after the 15-minute window", () => {
+  it("resets after the 15-minute window", async () => {
     const h = headers("203.0.113.11");
     const now = 2_000_000;
-    for (let i = 0; i < 6; i++) checkRateLimit("/login", "POST", h, now);
-    expect(checkRateLimit("/login", "POST", h, now).limited).toBe(true);
+    for (let i = 0; i < 6; i++) await checkRateLimit("/login", "POST", h, now);
+    expect((await checkRateLimit("/login", "POST", h, now)).limited).toBe(true);
     const after = now + RULES.auth.windowMs + 1;
-    expect(checkRateLimit("/login", "POST", h, after).limited).toBe(false);
+    expect((await checkRateLimit("/login", "POST", h, after)).limited).toBe(false);
   });
 
-  it("buckets different IPs and different rule classes separately", () => {
+  it("buckets different IPs and different rule classes separately", async () => {
     const now = 3_000_000;
-    for (let i = 0; i < 6; i++) checkRateLimit("/login", "POST", headers("203.0.113.12"), now);
+    for (let i = 0; i < 6; i++) await checkRateLimit("/login", "POST", headers("203.0.113.12"), now);
     // Different IP unaffected:
-    expect(checkRateLimit("/login", "POST", headers("203.0.113.13"), now).limited).toBe(false);
+    expect((await checkRateLimit("/login", "POST", headers("203.0.113.13"), now)).limited).toBe(false);
     // Same IP but page traffic unaffected (separate bucket):
-    expect(checkRateLimit("/", "GET", headers("203.0.113.12"), now).limited).toBe(false);
+    expect((await checkRateLimit("/", "GET", headers("203.0.113.12"), now)).limited).toBe(false);
   });
 });
 
