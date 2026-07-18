@@ -42,7 +42,7 @@ export function WriteConsole({ data }: { data: JournalData }) {
         <span style={{ flex: 1 }} />
         <DateNav basePath="/write" date={data.date} today={data.today} />
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.5fr) minmax(0,1fr)", gap: 18, alignItems: "start" }}>
+      <div className="split-grid write">
       {/* editor + day entries */}
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
         <div style={{ border: `1px solid ${color.line}`, background: color.panel, padding: 16 }}>

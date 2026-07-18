@@ -72,7 +72,7 @@ export function AiConsole({ status }: { status: AiStatus }) {
   );
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,340px)", gap: 18, alignItems: "start" }}>
+    <div className="split-grid ai">
       {/* chat */}
       <div style={{ display: "flex", flexDirection: "column", gap: 12, border: `1px solid ${color.line}`, background: color.panel, padding: 16, minHeight: 460 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
