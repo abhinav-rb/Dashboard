@@ -36,8 +36,8 @@
 | 3 | AI assistant is a stub — no real model call, no key test-ping, no streaming, no capability prompts | feature |
 | 4 | Google Calendar connector not built; Google OAuth sign-in not configured | feature + owner creds |
 | 5 | ✅ **Google Health connector built** (2026-07-13) — steps/sleep + calories & macros (nutrition) via the Google Health API; needs owner to enable the API + a Fitbit/Pixel Watch (+ MyFitnessPal linked in Google Health for food). Manual entry stays open | done (owner setup pending) |
-| 6 | Polish pass never done — responsive layout, `next/font`, a11y, reduced-motion | polish |
-| 7 | Security finalization — durable rate-limit store, key rotation, re-audit, CI checks, data export/delete | security |
+| 6 | ✅ **Polish pass done** (2026-07-13) — next/font self-hosting, responsive grids, keyboard focus rings, reduced-motion, aria-labels, calendar z-index | done |
+| 7 | ✅ **Security finalization done** (2026-07-13) — durable Upstash rate-limit (w/ fallback), data export/delete, CI + client-import guard, re-audit (1 HIGH auth-limit bypass fixed). Owner still: rotate service_role key, create Upstash instance | done (owner infra pending) |
 | 8 | Not deployed — Vercel deploy activates the nightly rollover cron | infra |
 | 9 | Desktop app not compiled (needs Rust toolchain) + no CI | packaging |
 
