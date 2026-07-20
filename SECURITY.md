@@ -324,6 +324,27 @@ tokens encrypted + never client-exposed, all fetches via `assertPublicUrl` +
 - **Shared popup closer misattributed Health errors to the Calendar row** (low) → the
   closer now carries a `provider` discriminator so errors surface on the right row.
 
+## 9f. Step 7 re-audit (2026-07-13) — AI proxy + export/delete clean, 1 HIGH fixed
+
+Adversarial re-audit (3 lenses, double-verified) over the un-reviewed surface. The
+**AI-proxy and data-export/delete lenses came back clean** (BYOK key decrypted
+server-side only + redacted from errors; every provider call through
+`assertPublicUrl`; export excludes encrypted tokens/keys; export/delete strictly
+session-scoped with in-action rate limits). One **HIGH** finding, now fixed:
+
+- **Auth brute-force limit was path-keyed and bypassable.** `ruleForPath` only
+  classified `/login`/`/signup`/`/api/auth/*` as the strict `auth` rule (5/15min),
+  but `signIn`/`signUp` are **Server Actions** dispatched by action-id, so an
+  attacker could POST the login action to any public route (e.g. `/auth/google-linked`)
+  where it fell under the `api` rule (60/min) — ~1000× more guesses. **Fix:** the
+  auth actions now rate-limit **inside the action, keyed by client IP** (`lib/auth/
+  actions.ts::authAttemptLimited`), independent of path. The middleware path rule
+  stays as defense-in-depth. (This is the same in-action pattern `account.ts` uses.)
+
+> Correction to §3: the middleware path rule does **not** by itself cover auth
+> Server Actions (they don't POST to a fixed `/login` path). The authoritative
+> 5/15-min auth limit is now the in-action IP-keyed one above.
+
 ## 10. What will likely cause vulnerabilities later (watch these)
 
 - **The AI agent** doing actions on the user's behalf — prompt injection could make
