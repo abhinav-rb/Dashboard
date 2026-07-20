@@ -96,6 +96,64 @@ class MemoryStore implements RateLimitStore {
 const store: RateLimitStore = new MemoryStore();
 
 /**
+ * Durable store backed by Upstash Redis (REST). A single pipelined round trip does
+ * a fixed-window counter: INCR the key, set the TTL only on the first hit (EXPIRE
+ * NX), and read the remaining TTL for an accurate reset time. Activates only when
+ * UPSTASH_REDIS_REST_URL + _TOKEN are set; otherwise we use the in-memory store.
+ */
+class UpstashStore {
+  constructor(
+    private readonly url: string,
+    private readonly token: string,
+  ) {}
+
+  async hit(key: string, rule: RateLimitRule, now: number): Promise<RateLimitResult> {
+    const ttl = Math.max(1, Math.round(rule.windowMs / 1000));
+    const res = await fetch(`${this.url}/pipeline`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${this.token}`, "content-type": "application/json" },
+      body: JSON.stringify([
+        ["INCR", key],
+        ["EXPIRE", key, ttl, "NX"],
+        ["PTTL", key],
+      ]),
+      signal: AbortSignal.timeout(2_000),
+    });
+    if (!res.ok) throw new Error(`upstash ${res.status}`);
+    const data = (await res.json()) as { result?: unknown }[];
+    const count = Number(data[0]?.result ?? 0);
+    const pttl = Number(data[2]?.result ?? rule.windowMs);
+    return {
+      limited: count > rule.limit,
+      remaining: Math.max(0, rule.limit - count),
+      resetAt: now + (pttl > 0 ? pttl : rule.windowMs),
+    };
+  }
+}
+
+let durable: UpstashStore | null | undefined;
+function getDurable(): UpstashStore | null {
+  if (durable !== undefined) return durable;
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  durable = url && token ? new UpstashStore(url, token) : null;
+  return durable;
+}
+
+/** Hit the durable store if configured, else the in-memory one. On an Upstash
+ *  error we fall back to in-memory (degrade to per-isolate limiting, not no limit)
+ *  so a KV outage can't take the app down. */
+async function hitDurable(key: string, rule: RateLimitRule, now: number): Promise<RateLimitResult> {
+  const d = getDurable();
+  if (!d) return store.hit(key, rule, now);
+  try {
+    return await d.hit(key, rule, now);
+  } catch {
+    return store.hit(key, rule, now);
+  }
+}
+
+/**
  * Extract a stable client key (SECURITY.md §9b — XFF spoofing).
  *
  * `x-real-ip` is set by the platform edge (Vercel) from the actual TCP peer and
@@ -144,19 +202,19 @@ export function ruleForPath(pathname: string, method: string): keyof typeof RULE
  * than the request IP. Used by the assistant proxy so limits follow the account,
  * not the network. Shares the same in-memory store (swap for KV before scale).
  */
-export function limitByKey(key: string, rule: RateLimitRule, now: number = Date.now()): RateLimitResult {
-  return store.hit(key, rule, now);
+export async function limitByKey(key: string, rule: RateLimitRule, now: number = Date.now()): Promise<RateLimitResult> {
+  return hitDurable(key, rule, now);
 }
 
-export function checkRateLimit(
+export async function checkRateLimit(
   pathname: string,
   method: string,
   headers: Headers,
   now: number = Date.now(),
-): RateLimitResult & { rule: keyof typeof RULES } {
+): Promise<RateLimitResult & { rule: keyof typeof RULES }> {
   const ruleName = ruleForPath(pathname, method);
   const rule = RULES[ruleName];
   // Key by rule class + client so auth attempts and page loads don't share a bucket.
   const key = `${ruleName}:${clientKey(headers)}`;
-  return { ...store.hit(key, rule, now), rule: ruleName };
+  return { ...(await hitDurable(key, rule, now)), rule: ruleName };
 }
