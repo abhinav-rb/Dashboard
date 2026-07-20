@@ -3,12 +3,17 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { limitByKey, clientKey, RULES } from "@/lib/security/rate-limit";
 import { credentialsSchema } from "./schema";
 
 /**
  * Auth server actions (P2). All validation is server-side; errors are returned as
  * generic messages (never leak whether an email exists → avoids user enumeration).
- * Rate limiting for these POSTs is handled by middleware (auth rule: 5 / 15 min).
+ *
+ * Rate limiting is enforced HERE, keyed by client IP — NOT via the middleware
+ * path rule. Server Actions dispatch by action-id, so a POST to any route runs
+ * this action; a path-based limit (which only matches /login,/signup) is therefore
+ * bypassable (SECURITY.md §9f). The in-action, IP-keyed limit closes that.
  */
 
 export type AuthState = { error?: string; message?: string };
@@ -17,7 +22,14 @@ async function siteOrigin(): Promise<string> {
   return (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
 }
 
+/** 5 credential attempts / 15 min / IP, regardless of which path the action hit. */
+async function authAttemptLimited(): Promise<boolean> {
+  const key = `authact:${clientKey(await headers())}`;
+  return (await limitByKey(key, RULES.auth)).limited;
+}
+
 const GENERIC_INVALID = "Enter a valid email and a password of at least 8 characters.";
+const RATE_LIMITED = "Too many attempts. Please wait a few minutes and try again.";
 
 export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const parsed = credentialsSchema.safeParse({
@@ -25,6 +37,7 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
     password: formData.get("password"),
   });
   if (!parsed.success) return { error: GENERIC_INVALID };
+  if (await authAttemptLimited()) return { error: RATE_LIMITED };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -40,6 +53,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     password: formData.get("password"),
   });
   if (!parsed.success) return { error: GENERIC_INVALID };
+  if (await authAttemptLimited()) return { error: RATE_LIMITED };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
