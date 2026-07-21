@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { buildCsp } from "@/lib/security/csp";
+import { isPublicPath } from "@/lib/public-paths";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -46,13 +47,7 @@ export async function middleware(request: NextRequest) {
   try {
     response = await updateSession(request, requestHeaders);
   } catch {
-    const path = request.nextUrl.pathname;
-    const isPublic =
-      path === "/login" ||
-      path === "/signup" ||
-      path.startsWith("/auth") ||
-      path.startsWith("/api");
-    if (isPublic) {
+    if (isPublicPath(request.nextUrl.pathname)) {
       response = NextResponse.next({ request: { headers: requestHeaders } });
     } else {
       const url = request.nextUrl.clone();

@@ -51,13 +51,27 @@ export function LinkedApps({ sources }: { sources: SourceStatus[] }) {
       }
     });
 
-  // Open a Google OAuth flow in a centered popup; refresh when it reports back or closes.
+  // Start a Google OAuth flow. Desktop uses a centered popup; on mobile (and if a
+  // popup is blocked / we're in an in-app webview where window.open returns null),
+  // fall back to a top-level full-page redirect — the closer page then routes back
+  // to /account. (Google also rejects OAuth inside embedded webviews.)
   const openPopup = (path: string) => {
+    const isMobile = typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    if (isMobile) {
+      window.location.href = path;
+      return;
+    }
     const w = 500;
     const h = 640;
     const left = window.screenX + Math.max(0, (window.outerWidth - w) / 2);
     const top = window.screenY + Math.max(0, (window.outerHeight - h) / 2);
-    popupRef.current = window.open(path, "google-oauth", `width=${w},height=${h},left=${left},top=${top}`);
+    const popup = window.open(path, "google-oauth", `width=${w},height=${h},left=${left},top=${top}`);
+    if (!popup) {
+      // Popup blocked → full-page redirect instead of a dead button.
+      window.location.href = path;
+      return;
+    }
+    popupRef.current = popup;
   };
   const connectGoogle = () => {
     setGMsg("");
