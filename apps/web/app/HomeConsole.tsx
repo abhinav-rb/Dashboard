@@ -143,7 +143,7 @@ export function HomeConsole({ data }: { data: HomeData }) {
   ];
 
   return (
-    <main style={{ minHeight: "100vh", background: color.bg, padding: "28px clamp(12px,3vw,56px)" }}>
+    <main style={{ minHeight: "100vh", background: color.bg, padding: "max(28px, env(safe-area-inset-top)) clamp(12px,3vw,56px) max(28px, env(safe-area-inset-bottom))" }}>
       <div
         style={{
           position: "relative",

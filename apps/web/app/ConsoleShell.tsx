@@ -23,7 +23,7 @@ export async function ConsoleShell({ active, children }: { active: string; child
   const connected = new Set(sources.filter((s) => s.status === "connected").map((s) => s.provider));
   const conn: [string, string][] = DOTS.map(([label, provider]) => [label, connected.has(provider) ? color.grn : color.faint]);
   return (
-    <main style={{ minHeight: "100vh", background: color.bg, padding: "28px clamp(12px,3vw,56px)" }}>
+    <main style={{ minHeight: "100vh", background: color.bg, padding: "max(28px, env(safe-area-inset-top)) clamp(12px,3vw,56px) max(28px, env(safe-area-inset-bottom))" }}>
       <div
         style={{
           position: "relative",

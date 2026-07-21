@@ -137,6 +137,11 @@ function getDurable(): UpstashStore | null {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
   durable = url && token ? new UpstashStore(url, token) : null;
+  if (!durable && process.env.NODE_ENV === "production") {
+    // In-memory limiting is per-serverless-isolate → the 5/15min auth guarantee
+    // is not met at scale. Provision Upstash (SECURITY.md §11) before real traffic.
+    console.warn("[rate-limit] UPSTASH_REDIS_REST_URL/_TOKEN unset — using best-effort in-memory limiter in production.");
+  }
   return durable;
 }
 

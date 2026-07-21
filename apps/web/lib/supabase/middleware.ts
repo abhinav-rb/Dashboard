@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isPublicPath } from "@/lib/public-paths";
 
 /**
  * Refreshes the Supabase auth session on every request and keeps the auth cookies
@@ -20,6 +21,7 @@ export async function updateSession(request: NextRequest, requestHeaders?: Heade
   if (!url || !anon) return response; // no backend wired yet — pass through
 
   const supabase = createServerClient(url, anon, {
+    cookieOptions: { secure: process.env.NODE_ENV === "production", sameSite: "lax" },
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -42,13 +44,11 @@ export async function updateSession(request: NextRequest, requestHeaders?: Heade
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Route protection (P2): unauthenticated users may only reach auth routes;
+  // Route protection (P2): unauthenticated users may only reach public routes;
   // authenticated users are bounced away from login/signup.
   const path = request.nextUrl.pathname;
-  // /api routes do their own auth (e.g. the cron CRON_SECRET) and must return
-  // status codes, never a login redirect.
-  const isPublic =
-    path === "/login" || path === "/signup" || path.startsWith("/auth") || path.startsWith("/api");
+  // Public = auth routes, /api (self-guarded), and metadata/PWA assets.
+  const isPublic = isPublicPath(path);
   if (!user && !isPublic) return redirectPreservingCookies(request, response, "/login");
   if (user && (path === "/login" || path === "/signup")) {
     return redirectPreservingCookies(request, response, "/");
