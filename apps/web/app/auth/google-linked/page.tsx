@@ -16,8 +16,17 @@ export default function GoogleLinked() {
     const status = params.get("status") ?? "error";
     const provider = params.get("provider") ?? "";
     const label = provider === "google-health" ? "Google Health" : provider === "google-calendar" ? "Google Calendar" : "Your Google account";
+
+    // Full-page (mobile / no-popup) flow: there's no opener to message — just
+    // navigate back to the Account page, where the connected state reflects reality.
+    if (!window.opener) {
+      window.location.replace(`/account?linked=${provider}&status=${status}`);
+      return;
+    }
+
+    // Popup flow: notify the opener (origin-pinned) and close.
     try {
-      window.opener?.postMessage({ source: "google-oauth", status, provider }, window.location.origin);
+      window.opener.postMessage({ source: "google-oauth", status, provider }, window.location.origin);
     } catch {
       /* opener gone — the poller on the Account page will still refresh */
     }
