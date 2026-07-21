@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { limitByKey, clientKey, RULES } from "@/lib/security/rate-limit";
+import { siteUrl } from "@/lib/site-url";
 import { credentialsSchema } from "./schema";
 
 /**
@@ -18,9 +19,6 @@ import { credentialsSchema } from "./schema";
 
 export type AuthState = { error?: string; message?: string };
 
-async function siteOrigin(): Promise<string> {
-  return (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
-}
 
 /** 5 credential attempts / 15 min / IP, regardless of which path the action hit. */
 async function authAttemptLimited(): Promise<boolean> {
@@ -58,7 +56,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     ...parsed.data,
-    options: { emailRedirectTo: `${await siteOrigin()}/auth/callback` },
+    options: { emailRedirectTo: `${await siteUrl()}/auth/callback` },
   });
   if (error) return { error: error.message };
 
@@ -71,7 +69,7 @@ export async function signInWithGoogle(): Promise<void> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${await siteOrigin()}/auth/callback` },
+    options: { redirectTo: `${await siteUrl()}/auth/callback` },
   });
   if (!error && data.url) redirect(data.url);
   redirect("/login?error=oauth");

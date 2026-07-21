@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { siteUrl } from "@/lib/site-url";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { encryptSecret } from "@/lib/crypto";
 import { decodeIdTokenEmail } from "@/lib/integrations/google-oauth";
@@ -37,7 +38,7 @@ export async function GET(request: Request) {
   if (!user) return done("error", "auth");
   if (!verifyOAuthState(state, user.id)) return done("error", "state");
 
-  const redirectUri = `${origin}/api/integrations/google-health/callback`;
+  const redirectUri = `${await siteUrl()}/api/integrations/google-health/callback`;
   let tokens;
   try {
     tokens = await exchangeCodeForTokens(code, redirectUri);

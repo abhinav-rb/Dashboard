@@ -30,6 +30,9 @@ export function TabStrip({ active }: { active: string }) {
             key={key}
             href={href}
             style={{
+              display: "inline-flex",
+              alignItems: "center",
+              minHeight: 44, // comfortable touch target (main mobile nav)
               padding: "10px 16px",
               font: "700 11px/1 var(--font-mono)",
               letterSpacing: ".18em",

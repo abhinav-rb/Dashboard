@@ -32,7 +32,9 @@ async function handle(request: Request) {
     }
     return NextResponse.json({ ok: true, ...result, calendarSync });
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+    // Log the real error server-side; don't echo internal/DB detail to the caller.
+    console.error("[cron/rollover] failed:", e);
+    return NextResponse.json({ error: "rollover_failed" }, { status: 500 });
   }
 }
 

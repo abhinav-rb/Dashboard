@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { siteUrl } from "@/lib/site-url";
 import { buildConsentUrl, GOOGLE_HEALTH_SCOPES } from "@/lib/integrations/google-oauth";
 import { googleClientId } from "@/lib/integrations/google";
 import { signOAuthState } from "@/lib/integrations/oauth-state";
@@ -27,7 +28,7 @@ export async function GET(request: Request) {
   }
 
   const state = signOAuthState(user.id);
-  const redirectUri = `${origin}/api/integrations/google-health/callback`;
+  const redirectUri = `${await siteUrl()}/api/integrations/google-health/callback`;
   const res = NextResponse.redirect(buildConsentUrl({ clientId, redirectUri, state, scopes: GOOGLE_HEALTH_SCOPES }));
   res.cookies.set("gh_oauth_state", state, {
     httpOnly: true,

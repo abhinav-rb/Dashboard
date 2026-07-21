@@ -12,10 +12,12 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
-  // HSTS: only meaningful over HTTPS (production). 6 months + subdomains.
+  // HSTS: only meaningful over HTTPS (production). 1 year + subdomains. (Add
+  // `; preload` and submit to hstspreload.org once you're sure every subdomain
+  // is HTTPS-only — it's hard to undo.)
   ...(isDev
     ? []
-    : [{ key: "Strict-Transport-Security", value: "max-age=15552000; includeSubDomains" }]),
+    : [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]),
 ];
 
 const nextConfig: NextConfig = {

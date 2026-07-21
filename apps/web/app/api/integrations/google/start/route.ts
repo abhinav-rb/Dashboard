@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { siteUrl } from "@/lib/site-url";
 import { buildConsentUrl } from "@/lib/integrations/google-oauth";
 import { googleClientId } from "@/lib/integrations/google";
 import { signOAuthState } from "@/lib/integrations/oauth-state";
@@ -30,7 +31,7 @@ export async function GET(request: Request) {
   // State is HMAC-bound to this user, so the callback can reject a state that was
   // not issued to the session completing it (account-linking CSRF defense).
   const state = signOAuthState(user.id);
-  const redirectUri = `${origin}/api/integrations/google/callback`;
+  const redirectUri = `${await siteUrl()}/api/integrations/google/callback`;
   const res = NextResponse.redirect(buildConsentUrl({ clientId, redirectUri, state }));
   res.cookies.set("g_oauth_state", state, {
     httpOnly: true,
