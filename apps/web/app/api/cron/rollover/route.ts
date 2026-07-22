@@ -7,9 +7,12 @@ import { autoSyncDueCalendars } from "@/lib/integrations/gcal-sync";
 export const runtime = "nodejs";
 
 /**
- * Nightly rollover endpoint (P4). Settles every user's finished days, then
- * auto-syncs the upcoming week of Google Calendar for connected users whose
- * local time just crossed midnight.
+ * Daily rollover endpoint (P4). Runs once a day (vercel.json `0 8 * * *` — chosen
+ * for Vercel Hobby, which caps crons at once/day). settleDueDays is idempotent
+ * catch-up: it freezes each user's completed days (up to their local "yesterday")
+ * regardless of when it runs, so a once-daily run settles every finished day.
+ * Then auto-syncs the upcoming week of Google Calendar for connected users that
+ * haven't synced in ~20h.
  * Auth: requires `Authorization: Bearer ${CRON_SECRET}` — Vercel Cron sets this
  * automatically when CRON_SECRET is configured. Runs server-side only; the
  * middleware exempts /api from the login redirect so this reaches here.

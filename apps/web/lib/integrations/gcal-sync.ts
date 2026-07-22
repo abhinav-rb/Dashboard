@@ -15,11 +15,6 @@ function todayInTz(timeZone: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
 }
 
-/** Current local hour (0–23) in the given IANA timezone. */
-function localHour(timeZone: string): number {
-  return Number(new Intl.DateTimeFormat("en-US", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(new Date()));
-}
-
 /** Ensure a fresh access token, refreshing (and persisting) if it's expired. */
 async function ensureAccessToken(admin: SupabaseClient, userId: string, src: { access_token_enc: string; refresh_token_enc: string | null; meta: unknown }): Promise<string> {
   let accessToken = decryptSecret(src.access_token_enc);
@@ -88,25 +83,31 @@ export async function syncGoogleCalendarForUser(admin: SupabaseClient, userId: s
   return { count: total };
 }
 
+/** Don't re-sync a user more often than this (frequency-agnostic: safe whether the
+ *  cron fires daily on Vercel Hobby or more often). */
+const MIN_SYNC_INTERVAL_MS = 20 * 60 * 60 * 1000;
+
 /**
- * Nightly auto-sync (called from the hourly rollover cron). Syncs the upcoming
- * week for each connected user whose LOCAL time is in the midnight hour — so it
- * runs once per night per user "when appropriate" (their own night), regardless
- * of where the server runs. A per-user failure is isolated and flags that source.
+ * Auto-sync (called from the daily rollover cron). Refreshes the upcoming week for
+ * each connected user that hasn't synced in the last ~20h. Gating on last_sync age
+ * (rather than a local-midnight hour) means it works with Vercel Hobby's once-daily
+ * cron and can't over-sync on a more frequent schedule. Per-user failures are
+ * isolated and flag that source.
  */
 export async function autoSyncDueCalendars(admin: SupabaseClient): Promise<{ synced: number; events: number }> {
   const { data: sources } = await admin
     .from("connected_sources")
-    .select("user_id")
+    .select("user_id, last_sync")
     .eq("provider", "google-calendar")
     .eq("status", "connected");
 
+  const now = Date.now();
   let synced = 0;
   let events = 0;
   for (const s of sources ?? []) {
+    if (s.last_sync && now - Date.parse(s.last_sync) < MIN_SYNC_INTERVAL_MS) continue; // synced recently
     const { data: profile } = await admin.from("profiles").select("timezone").eq("id", s.user_id).single();
     const tz = profile?.timezone || "UTC";
-    if (localHour(tz) !== 0) continue; // only in the local 00:00 hour → once per night
     try {
       const r = await syncGoogleCalendarForUser(admin, s.user_id, tz, SYNC_DAYS);
       synced++;
