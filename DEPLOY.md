@@ -12,10 +12,13 @@ order; each says why it matters.
 - [ ] **Upstash Redis** (durable rate limiting; without it the 5-attempts/15-min auth
       limit is per-serverless-isolate and bypassable at scale). console.upstash.com →
       Create Database (Redis, free tier) → copy `UPSTASH_REDIS_REST_URL` + `_TOKEN`.
-- [ ] Decide the **Vercel plan**: the rollover cron is **hourly** (`0 * * * *`) so each
-      user's day settles near *their* local midnight. **Vercel Hobby caps crons at
-      once/day** → most users' days won't settle on time. Use **Vercel Pro** for the
-      hourly schedule (or accept ~daily settling on Hobby).
+- [ ] **Vercel plan: Hobby (free) is fine.** The rollover cron runs **once daily**
+      (`0 8 * * *`, within Hobby's cron cap). `settleDueDays` is idempotent catch-up —
+      it freezes every completed day (up to each user's local "yesterday") whenever it
+      runs, so a daily run settles all finished days correctly; calendar auto-sync
+      gates on last-sync age (~20h), not a specific hour. Trade-off vs. Pro/hourly:
+      "yesterday's" score can appear up to ~a day after local midnight instead of
+      within the hour — fine for a daily app.
 
 ## 2. Create the Vercel project
 - [ ] Import the GitHub repo. **Set Root Directory = `apps/web`** (critical — the
