@@ -44,16 +44,28 @@ flow now falls back to a **top-level redirect** and returns to `/account`. In th
 wrapper, route that redirect through the **system browser** (ASWebAuthenticationSession
 on iOS / Chrome Custom Tabs on Android) with a universal-link/custom-scheme return.
 
+## Native shells — status
+Both wrappers are scaffolded to the edge of the toolchain and load the deployed
+console (`https://www.synapseos.bio`):
+- **Desktop (Tauri v2):** [apps/desktop/](apps/desktop) — branded loading/offline
+  shell, prod URL, icon source ready. Owner runs Rust + `cargo tauri build`.
+- **Android (Capacitor):** [apps/mobile/](apps/mobile) — `capacitor.config.ts`,
+  deps, placeholder `www/`, icons ready. Owner runs Android Studio + `cap add android`.
+
 ## Pre-wrapper checklist (before Tier 1/2)
 - [x] OAuth uses a redirect flow (not popup-only) — done.
-- [x] Installable manifest + 512-representable icon — done (SVG; a dedicated
-      512×512 **maskable PNG** is a nice-to-have for crisper store/adaptive icons).
-- [ ] **CSP `connect-src` for the native origin**: in a wrapper the app origin becomes
-      `capacitor://localhost` / `tauri://…`, so add your explicit Supabase + API https
-      origins to `connect-src` in `lib/security/csp.ts` (today it's `'self'` + Supabase).
+- [x] Installable manifest + icons — done. SVG **plus** dedicated PNGs incl. a
+      512×512 **maskable** icon (`apps/web/public/icons/`), wired into the manifest;
+      1024×1024 source for native icon generation in `assets/branding/`.
+- [x] **CSP `connect-src` for the native origin** — done. `lib/security/csp.ts`
+      lists the `tauri://` + `capacitor://` origins (guarded by `csp.test.ts`). The
+      remote-URL model means `'self'` already covers the app's own API; these keep
+      it working if a wrapper serves the shell from its own origin.
 - [ ] **Apple Health** (Phase 3): a native HealthKit plugin pushing into the same
       `health_metrics` API — device-only, so it only exists in the native app.
-- [ ] Deep-link / universal-link setup for the OAuth return in the native shell.
+- [ ] Deep-link / universal-link setup for the OAuth return in the native shell —
+      the one remaining native step for **Google sign-in on Android** (email/password
+      works today). See [apps/mobile/README.md](apps/mobile/README.md).
 
 ## Recommendation
 Deploy the web app (DEPLOY.md) → **use/share the PWA** immediately → add a **Capacitor**

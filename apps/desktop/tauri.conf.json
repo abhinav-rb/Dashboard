@@ -16,6 +16,7 @@
         "minWidth": 900,
         "minHeight": 600,
         "resizable": true,
+        "center": true,
         "theme": "Dark"
       }
     ],
@@ -26,6 +27,13 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.icns", "icons/icon.ico"]
+    "category": "Productivity",
+    "shortDescription": "Daily habits, tasks, health, journaling, and a ranked points system.",
+    "longDescription": "SynapseOS — a tactical HUD console for daily habits, tasks, health, journaling, and a ranked points system. The desktop app is a native window onto your deployed SynapseOS console.",
+    "copyright": "© 2026 SynapseOS",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "macOS": {
+      "minimumSystemVersion": "10.15"
+    }
   }
 }

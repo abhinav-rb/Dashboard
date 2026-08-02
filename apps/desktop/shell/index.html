@@ -3,19 +3,120 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
     <title>SynapseOS</title>
     <style>
-      html, body { margin: 0; height: 100%; background: #04050a; color: #6f7e95;
-        font-family: ui-monospace, monospace; display: grid; place-items: center; }
+      :root { --bg:#04050a; --panel:#06070c; --cy:#5fd0ff; --vi:#b48cff; --dim:#6f7e95; --faint:#3a4557; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        background: radial-gradient(1200px 800px at 50% -10%, #0a1020 0%, var(--bg) 60%);
+        color: var(--dim); font-family: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, monospace;
+        display: grid; place-items: center; overflow: hidden; -webkit-user-select: none; user-select: none;
+      }
+      .wrap { display: grid; place-items: center; gap: 22px; text-align: center; padding: 24px; }
+      .mark { filter: drop-shadow(0 0 14px rgba(95,208,255,0.35)); }
+      .mark .pulse { transform-origin: 256px 256px; animation: pulse 2.2s ease-in-out infinite; }
+      @keyframes pulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+      .title { font-family: "Rajdhani", ui-sans-serif, system-ui, sans-serif; letter-spacing: .34em;
+        text-transform: uppercase; font-size: 15px; color: #9fb2cc; }
+      .status { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--faint); min-height: 16px; }
+      .status .on { color: var(--cy); }
+      .bar { width: 220px; height: 2px; background: rgba(95,208,255,0.14); border-radius: 2px; overflow: hidden; }
+      .bar > i { display: block; height: 100%; width: 40%; background: linear-gradient(90deg, transparent, var(--cy), transparent);
+        animation: sweep 1.15s linear infinite; }
+      @keyframes sweep { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
+      .retry { display: none; flex-direction: column; gap: 14px; align-items: center; }
+      .retry.show { display: flex; }
+      .loader.hide { display: none; }
+      .msg { font-size: 12.5px; letter-spacing: .06em; color: var(--dim); max-width: 320px; line-height: 1.5; }
+      button { font-family: inherit; font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
+        color: var(--bg); background: var(--cy); border: 0; padding: 11px 26px; border-radius: 4px; cursor: pointer;
+        box-shadow: 0 0 18px rgba(95,208,255,0.4); }
+      button:hover { background: #8fe0ff; }
+      button:focus-visible { outline: 2px solid var(--vi); outline-offset: 3px; }
+      @media (prefers-reduced-motion: reduce) { .mark .pulse, .bar > i { animation: none; } }
     </style>
   </head>
   <body>
-    <div>Loading Operative Console…</div>
+    <div class="wrap">
+      <svg class="mark" width="76" height="76" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M150 142 H362 V270 L256 372 L150 270 Z" fill="none" stroke="#5fd0ff" stroke-width="20" stroke-linejoin="round" />
+        <g class="pulse" stroke="#b48cff" stroke-width="12" stroke-linecap="round">
+          <line x1="256" y1="256" x2="202" y2="210" />
+          <line x1="256" y1="256" x2="310" y2="210" />
+          <line x1="256" y1="256" x2="256" y2="322" />
+        </g>
+        <circle cx="256" cy="256" r="22" fill="#5fd0ff" />
+        <circle class="pulse" cx="202" cy="210" r="10" fill="#b48cff" />
+        <circle class="pulse" cx="310" cy="210" r="10" fill="#b48cff" />
+        <circle class="pulse" cx="256" cy="322" r="10" fill="#b48cff" />
+      </svg>
+      <div class="title">SynapseOS</div>
+
+      <div class="loader" id="loader">
+        <div class="bar"><i></i></div>
+        <div class="status" id="status">Establishing uplink<span class="on">…</span></div>
+      </div>
+
+      <div class="retry" id="retry">
+        <div class="msg" id="msg">Can't reach the console. Check your connection and try again.</div>
+        <button id="retryBtn" type="button">Reconnect</button>
+      </div>
+    </div>
+
     <script>
-      // The desktop shell loads the running web app. Change APP_URL to your
-      // deployed URL (e.g. https://your-app.vercel.app) before a production build.
-      const APP_URL = "http://localhost:3000";
-      location.replace(APP_URL);
+      // The desktop shell is a thin native window that loads the deployed web app.
+      // In `tauri dev`, tauri.conf.json's `devUrl` points the WebView straight at
+      // http://localhost:3000, so this shell is only used by production builds.
+      // Change APP_URL if you deploy under a different domain.
+      const APP_URL = "https://www.synapseos.bio";
+      const loader = document.getElementById("loader");
+      const retry = document.getElementById("retry");
+      const status = document.getElementById("status");
+
+      function showRetry(reason) {
+        loader.classList.add("hide");
+        retry.classList.add("show");
+        if (reason) document.getElementById("msg").textContent = reason;
+      }
+      function showLoading() {
+        retry.classList.remove("show");
+        loader.classList.remove("hide");
+      }
+
+      // Pre-flight: confirm the console is reachable before navigating, so an
+      // offline launch shows our branded retry panel instead of the WebView's
+      // raw error page. A no-cors HEAD is a light probe (no homepage body) that
+      // also warms the DNS/TLS connection reused by the navigation below, so we
+      // don't GET the page twice. Resolves opaque on success, throws when the
+      // network is unreachable.
+      async function reachable(url) {
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 6000);
+          await fetch(url, { mode: "no-cors", method: "HEAD", cache: "no-store", signal: ctrl.signal });
+          clearTimeout(t);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function connect() {
+        showLoading();
+        if (navigator.onLine === false || !(await reachable(APP_URL))) {
+          showRetry();
+          return;
+        }
+        status.innerHTML = 'Uplink established<span class="on"> ✓</span>';
+        location.replace(APP_URL);
+      }
+
+      document.getElementById("retryBtn").addEventListener("click", connect);
+      // Auto-reconnect the moment the OS reports the network is back.
+      window.addEventListener("online", connect);
+      connect();
     </script>
   </body>
 </html>

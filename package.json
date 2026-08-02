@@ -4,7 +4,7 @@
   "private": true,
   "description": "SynapseOS — Operative Console. Monorepo root.",
   "workspaces": [
-    "apps/*",
+    "apps/web",
     "packages/*"
   ],
   "scripts": {

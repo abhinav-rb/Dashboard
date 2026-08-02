@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { color } from "@dashboard/ui";
+import { useNavProgress } from "./NavProgress";
 
 const TABS: [key: string, label: string, href: string][] = [
   ["home", "HOME", "/"],
@@ -11,6 +14,7 @@ const TABS: [key: string, label: string, href: string][] = [
 ];
 
 export function TabStrip({ active }: { active: string }) {
+  const { start } = useNavProgress();
   return (
     <nav
       style={{
@@ -29,6 +33,12 @@ export function TabStrip({ active }: { active: string }) {
           <Link
             key={key}
             href={href}
+            // Fire the top loading bar on a plain left-click to another tab.
+            // Skip modifier/middle clicks (open-in-new) so the bar can't stick.
+            onClick={(e) => {
+              if (on || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              start();
+            }}
             style={{
               display: "inline-flex",
               alignItems: "center",
