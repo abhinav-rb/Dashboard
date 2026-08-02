@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Rajdhani, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { NavProgressProvider } from "./NavProgress";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 
@@ -54,7 +55,9 @@ export default async function RootLayout({
   await headers();
   return (
     <html lang="en" className={`${rajdhani.variable} ${jetbrainsMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        <NavProgressProvider>{children}</NavProgressProvider>
+      </body>
     </html>
   );
 }
