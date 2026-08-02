@@ -1,0 +1,10 @@
+# Capacitor / node
+node_modules/
+
+# Generated native project. Run `npx cap add android` to create it, then decide
+# whether to commit it (recommended once you add signing config + store metadata,
+# so releases are reproducible). Untracked by default to keep the repo lean.
+android/
+
+# Capacitor build metadata
+.capacitor/
