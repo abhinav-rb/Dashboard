@@ -40,20 +40,21 @@ export const SCORING = {
 /**
  * The 8-rank ladder (spec §9 / §10.1), lowest (Rank 8) to highest (Rank 1).
  * `t2`/`t1` are the III->II and II->I tier thresholds; `end` completes the rank.
- * Ceiling is HIM - I at 6,600.
+ * Ceiling is SINGULARITY - I at 6,600. (Thresholds are unchanged; only the
+ * display names differ from the original spec.)
  */
 export const RANKS = [
-  { r: 8, name: "SUBHUMAN", start: 0, t2: 50, t1: 150, end: 300 },
-  { r: 7, name: "CHUD", start: 300, t2: 375, t1: 525, end: 750 },
-  { r: 6, name: "CHADLING", start: 750, t2: 850, t1: 1050, end: 1350 },
-  { r: 5, name: "TRULY INSPIRED", start: 1350, t2: 1475, t1: 1725, end: 2100 },
-  { r: 4, name: "HIGH TIER HUMAN", start: 2100, t2: 2250, t1: 2550, end: 3000 },
-  { r: 3, name: "DIVINE INTERVENTION", start: 3000, t2: 3175, t1: 3525, end: 4050 },
-  { r: 2, name: "LOW TIER GOD", start: 4050, t2: 4250, t1: 4650, end: 5250 },
-  { r: 1, name: "HIM", start: 5250, t2: 5475, t1: 5925, end: 6600 },
+  { r: 8, name: "DORMANT", start: 0, t2: 50, t1: 150, end: 300 },
+  { r: 7, name: "SPARK", start: 300, t2: 375, t1: 525, end: 750 },
+  { r: 6, name: "SIGNAL", start: 750, t2: 850, t1: 1050, end: 1350 },
+  { r: 5, name: "SYNAPSE", start: 1350, t2: 1475, t1: 1725, end: 2100 },
+  { r: 4, name: "NEXUS", start: 2100, t2: 2250, t1: 2550, end: 3000 },
+  { r: 3, name: "OVERCLOCK", start: 3000, t2: 3175, t1: 3525, end: 4050 },
+  { r: 2, name: "ASCENDANT", start: 4050, t2: 4250, t1: 4650, end: 5250 },
+  { r: 1, name: "SINGULARITY", start: 5250, t2: 5475, t1: 5925, end: 6600 },
 ] as const;
 
-/** The absolute Rank-Point ceiling (HIM - I). */
+/** The absolute Rank-Point ceiling (SINGULARITY - I). */
 export const RANK_CEILING = 6600;
 
 /** Progress meter weighting: habits vs tasks, 50/50 (spec §10.5). */

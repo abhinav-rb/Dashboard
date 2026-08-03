@@ -54,10 +54,10 @@ export function rankInfo(ptsRaw: number): RankInfo {
   if (capped) nextLabel = "MAX RANK";
   else if (tier === "III") nextLabel = "TO TIER II";
   else if (tier === "II") nextLabel = "TO TIER I";
-  // Tier I: the next boundary is the rank above — except HIM (r=1) is the top rank,
-  // whose only boundary ahead is the 6,600 ceiling. The prototype emitted a bogus
-  // "TO RANK 0" for HIM tier I below the cap; fixed here per spec §9/§10.1 (there is
-  // no Rank 0). Verified 2026-07-06.
+  // Tier I: the next boundary is the rank above — except the top rank (r=1,
+  // SINGULARITY), whose only boundary ahead is the 6,600 ceiling. The prototype
+  // emitted a bogus "TO RANK 0" for r=1 tier I below the cap; fixed here per spec
+  // §9/§10.1 (there is no Rank 0). Verified 2026-07-06.
   else if (R.r > 1) nextLabel = "TO RANK " + (R.r - 1);
   else nextLabel = "TO MAX RANK";
 

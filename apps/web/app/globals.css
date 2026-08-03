@@ -93,6 +93,193 @@ body {
   }
 }
 
+/* Launch screen (existing-user landing) — a HUD "boot-in" sequence. Keyframes
+ * live here so the reduced-motion backstop below neutralizes them for free; the
+ * component also guards on prefers-reduced-motion and renders the composed state. */
+@keyframes launch-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes launch-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes launch-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes launch-title {
+  from {
+    opacity: 0;
+    letter-spacing: 0.5em;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.16em;
+    filter: blur(0);
+  }
+}
+@keyframes launch-reticle {
+  from {
+    opacity: 0;
+    transform: rotate(-40deg) scale(1.25);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+@keyframes launch-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes launch-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(95, 208, 255, 0.45), 0 0 22px rgba(95, 208, 255, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(95, 208, 255, 0), 0 0 34px rgba(95, 208, 255, 0.55);
+  }
+}
+@keyframes launch-scan {
+  0% {
+    top: -8%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  88% {
+    opacity: 0.7;
+  }
+  100% {
+    top: 108%;
+    opacity: 0;
+  }
+}
+@keyframes launch-warp {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+@keyframes launch-flash {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Launch ENTER control — a periodic RGB-split "glitch" bar. Two offset colored
+ * copies of the label (::before cyan, ::after magenta) jump out during short
+ * bursts; the label itself flickers. Calm most of each cycle, then a glitch. */
+@keyframes enter-glitch-a {
+  0%, 88%, 100% {
+    transform: translate(0, 0);
+  }
+  90% {
+    transform: translate(-2px, -1px);
+  }
+  93% {
+    transform: translate(2px, 1px);
+  }
+  96% {
+    transform: translate(-1px, 1px);
+  }
+}
+@keyframes enter-glitch-b {
+  0%, 86%, 100% {
+    transform: translate(0, 0);
+  }
+  89% {
+    transform: translate(2px, 1px);
+  }
+  92% {
+    transform: translate(-2px, -1px);
+  }
+  95% {
+    transform: translate(1px, -1px);
+  }
+}
+@keyframes enter-flicker {
+  0%, 89%, 100% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.45;
+  }
+  92% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 0.7;
+  }
+  95% {
+    opacity: 1;
+  }
+}
+.launch-enter {
+  position: relative;
+  isolation: isolate;
+}
+.launch-enter > .enter-label {
+  position: relative;
+  z-index: 2;
+  animation: enter-flicker 2.6s linear infinite;
+}
+.launch-enter::before,
+.launch-enter::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  pointer-events: none;
+  letter-spacing: inherit;
+  text-indent: inherit;
+}
+.launch-enter::before {
+  color: #5fd0ff;
+  animation: enter-glitch-a 2.6s linear infinite;
+}
+.launch-enter::after {
+  color: #ff66e0;
+  animation: enter-glitch-b 2.6s linear infinite;
+}
+/* Reduced motion: drop the glitch layers, leave a clean static label. */
+@media (prefers-reduced-motion: reduce) {
+  .launch-enter::before,
+  .launch-enter::after {
+    display: none !important;
+  }
+}
+
 /* Respect reduced-motion: kill ambient loops AND CSS transitions (the JS count-up
  * also snaps to its target — see useCountUp). */
 @media (prefers-reduced-motion: reduce) {

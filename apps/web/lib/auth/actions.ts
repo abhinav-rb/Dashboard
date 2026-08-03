@@ -42,7 +42,10 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   // Generic message on purpose — don't reveal whether the account exists.
   if (error) return { error: "Invalid email or password." };
 
-  redirect("/");
+  // Existing users land on the launch screen (press play → dashboard). New
+  // signups go straight to "/" until the onboarding flow (POST_V1_ROADMAP §1)
+  // takes over that path.
+  redirect("/launch");
 }
 
 export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
