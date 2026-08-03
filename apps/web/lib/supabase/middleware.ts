@@ -54,6 +54,26 @@ export async function updateSession(request: NextRequest, requestHeaders?: Heade
     return redirectPreservingCookies(request, response, "/");
   }
 
+  // Land on the launch screen when opening the app. The root redirects to
+  // /launch once per session — the `entered` session cookie is set on the first
+  // authed page reached, so opening the app (web, or the desktop/Android shells,
+  // which load "/") shows the launch screen, while the HOME tab and deep links
+  // still go straight through afterwards. Signing in routes to /launch directly.
+  const entered = Boolean(request.cookies.get("entered"));
+  if (user && path === "/" && !entered) {
+    return redirectPreservingCookies(request, response, "/launch");
+  }
+  if (user && !entered) {
+    response.cookies.set("entered", "1", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      // No maxAge/expires → a session cookie: cleared when the browser or native
+      // app fully closes, so the next open shows the launch screen again.
+    });
+  }
+
   return response;
 }
 

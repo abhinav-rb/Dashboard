@@ -9,7 +9,10 @@ import { safeNext } from "@/lib/auth/schema";
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = safeNext(searchParams.get("next"));
+  // Default post-auth destination is the launch screen (press play → dashboard);
+  // an explicit ?next is still honored (and open-redirect-guarded by safeNext).
+  const rawNext = searchParams.get("next");
+  const next = rawNext ? safeNext(rawNext) : "/launch";
 
   if (code) {
     const supabase = await createClient();

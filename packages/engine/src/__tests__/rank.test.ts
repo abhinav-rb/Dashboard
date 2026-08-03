@@ -6,7 +6,7 @@ describe("rankInfo() — rank ladder (spec §9 / §10.1)", () => {
     for (const p of [-100, -1, 0]) {
       const r = rankInfo(p);
       expect(r.r).toBe(8);
-      expect(r.name).toBe("SUBHUMAN");
+      expect(r.name).toBe("DORMANT");
       expect(r.tier).toBe("III");
       expect(r.pct).toBe(0);
     }
@@ -23,13 +23,13 @@ describe("rankInfo() — rank ladder (spec §9 / §10.1)", () => {
   it("advances to the next rank at the rank boundary", () => {
     expect(rankInfo(299).r).toBe(8);
     expect(rankInfo(300).r).toBe(7);
-    expect(rankInfo(300).name).toBe("CHUD");
+    expect(rankInfo(300).name).toBe("SPARK");
   });
 
-  it("places the prototype's 3315 seed at DIVINE INTERVENTION (R3) - tier II", () => {
+  it("places the prototype's 3315 seed at OVERCLOCK (R3) - tier II", () => {
     const r = rankInfo(3315);
     expect(r.r).toBe(3);
-    expect(r.name).toBe("DIVINE INTERVENTION");
+    expect(r.name).toBe("OVERCLOCK");
     expect(r.tier).toBe("II");
   });
 
@@ -47,11 +47,11 @@ describe("rankInfo() — rank ladder (spec §9 / §10.1)", () => {
     expect(rankInfo(150).pct).toBe(0);
   });
 
-  it("pins Him - I / MAX RANK at the 6,600 ceiling", () => {
+  it("pins SINGULARITY - I / MAX RANK at the 6,600 ceiling", () => {
     for (const p of [6600, 7000, 99999]) {
       const r = rankInfo(p);
       expect(r.r).toBe(1);
-      expect(r.name).toBe("HIM");
+      expect(r.name).toBe("SINGULARITY");
       expect(r.tier).toBe("I");
       expect(r.pct).toBe(100);
       expect(r.toNext).toBe(0);
@@ -59,7 +59,7 @@ describe("rankInfo() — rank ladder (spec §9 / §10.1)", () => {
     }
   });
 
-  it("labels HIM tier I below the ceiling toward MAX — never 'TO RANK 0' (verifier fix)", () => {
+  it("labels SINGULARITY tier I below the ceiling toward MAX — never 'TO RANK 0' (verifier fix)", () => {
     for (const p of [5925, 6000, 6599]) {
       const r = rankInfo(p);
       expect(r.r).toBe(1);

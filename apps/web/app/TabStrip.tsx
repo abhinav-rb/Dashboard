@@ -21,8 +21,9 @@ export function TabStrip({ active }: { active: string }) {
         position: "relative",
         zIndex: 2,
         display: "flex",
-        gap: 2,
+        gap: 8,
         flexWrap: "wrap",
+        paddingBottom: 14,
         borderBottom: `1px solid ${color.line}`,
         margin: "8px 0 16px",
       }}
@@ -39,17 +40,37 @@ export function TabStrip({ active }: { active: string }) {
               if (on || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
               start();
             }}
+            // Neon-purple outlined chips so the tabs read clearly; the active tab
+            // is lit (solid border + glow + fill), the rest sit at a calm outline
+            // and brighten on hover.
+            onMouseEnter={(e) => {
+              if (on) return;
+              e.currentTarget.style.borderColor = color.vi;
+              e.currentTarget.style.boxShadow = "0 0 12px rgba(180,140,255,.5)";
+              e.currentTarget.style.color = color.text;
+            }}
+            onMouseLeave={(e) => {
+              if (on) return;
+              e.currentTarget.style.borderColor = "rgba(180,140,255,.55)";
+              e.currentTarget.style.boxShadow = "0 0 6px rgba(180,140,255,.16)";
+              e.currentTarget.style.color = color.dim;
+            }}
             style={{
               display: "inline-flex",
               alignItems: "center",
               minHeight: 44, // comfortable touch target (main mobile nav)
-              padding: "10px 16px",
+              padding: "9px 18px",
               font: "700 11px/1 var(--font-mono)",
               letterSpacing: ".18em",
               textDecoration: "none",
-              color: on ? color.cy : color.dim,
-              borderBottom: on ? `2px solid ${color.cy}` : "2px solid transparent",
-              background: on ? "rgba(95,208,255,.06)" : "transparent",
+              borderRadius: 3,
+              color: on ? "#fff" : color.dim,
+              border: `1px solid ${on ? color.vi : "rgba(180,140,255,.55)"}`,
+              background: on ? "rgba(180,140,255,.16)" : "rgba(180,140,255,.05)",
+              boxShadow: on
+                ? "0 0 14px rgba(180,140,255,.6), inset 0 0 10px rgba(180,140,255,.16)"
+                : "0 0 6px rgba(180,140,255,.16)",
+              transition: "border-color 140ms ease, box-shadow 140ms ease, background 140ms ease, color 140ms ease",
             }}
           >
             {label}
